@@ -117,6 +117,10 @@ resource "azurerm_function_app_flex_consumption" "this" {
 
   maximum_instance_count = 50
   instance_memory_in_mb  = 2048
+  # Requests one instance serves at once. Unset, the platform picks: for
+  # Python that's 1, so every request in a burst waits for an instance of its
+  # own, often a cold one.
+  http_concurrency = var.fullstack_app.function_http_concurrency
 
   site_config {
     dynamic "cors" {
