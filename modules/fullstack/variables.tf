@@ -1,21 +1,22 @@
 variable "fullstack_app" {
   description = "A fullstack project and the cloud resources enabled for it."
   type = object({
-    project_name             = string
-    location                 = string
-    github_subject_claim     = string
-    function_runtime_name    = optional(string)
-    function_runtime_version = optional(string)
-    custom_domain            = optional(string)
-    frontend                 = optional(bool, true)
-    backend                  = optional(bool, true)
-    storage                  = optional(bool, true)
-    database                 = optional(bool, true)
-    auth                     = optional(bool, true)
-    display_name             = optional(string)
-    auth0_permissions        = optional(map(object({ description = optional(string) })), {})
-    supabase_organization_id = optional(string)
-    supabase_region          = optional(string, "eu-west-1")
+    project_name              = string
+    location                  = string
+    github_subject_claim      = string
+    function_runtime_name     = optional(string)
+    function_runtime_version  = optional(string)
+    function_http_concurrency = optional(number)
+    custom_domain             = optional(string)
+    frontend                  = optional(bool, true)
+    backend                   = optional(bool, true)
+    storage                   = optional(bool, true)
+    database                  = optional(bool, true)
+    auth                      = optional(bool, true)
+    display_name              = optional(string)
+    auth0_permissions         = optional(map(object({ description = optional(string) })), {})
+    supabase_organization_id  = optional(string)
+    supabase_region           = optional(string, "eu-west-1")
   })
 
   validation {
