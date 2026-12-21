@@ -123,6 +123,10 @@ resource "azurerm_function_app_flex_consumption" "this" {
   http_concurrency = var.fullstack_app.function_http_concurrency
 
   site_config {
+    # Browsers send many requests over one connection instead of queueing
+    # them six at a time, as they do over HTTP/1.1.
+    http2_enabled = true
+
     dynamic "cors" {
       for_each = var.fullstack_app.frontend ? [1] : []
 
