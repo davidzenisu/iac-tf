@@ -87,6 +87,7 @@ fullstack_apps = {
     function_http_concurrency  = 16
     custom_domain              = "drawing"
     display_name               = "Drawing Duel"
+    android                    = true
     supabase_organization_id   = "htvllqfeppqjdwgdbkuj" #Slug only
     database_password_rotation = "2026-12-28"
     auth0_permissions = {

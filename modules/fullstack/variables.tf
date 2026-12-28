@@ -13,6 +13,7 @@ variable "fullstack_app" {
     storage                    = optional(bool, true)
     database                   = optional(bool, true)
     auth                       = optional(bool, true)
+    android                    = optional(bool, false)
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
     supabase_organization_id   = optional(string)
