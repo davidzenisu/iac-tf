@@ -49,6 +49,9 @@ resource "auth0_client" "android" {
   app_type    = "native"
   grant_types = ["authorization_code", "refresh_token"]
 
+  # Auth0 requires it for rotating refresh tokens
+  oidc_conformant = true
+
   callbacks           = [local.android_callback]
   allowed_logout_urls = [local.android_callback]
 
