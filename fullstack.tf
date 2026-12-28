@@ -15,6 +15,7 @@ module "fullstack" {
     auth0      = auth0
     azurerm    = azurerm
     cloudflare = cloudflare
+    local      = local
     random     = random
     supabase   = supabase
     time       = time

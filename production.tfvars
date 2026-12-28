@@ -87,6 +87,7 @@ fullstack_apps = {
     function_http_concurrency = 16
     custom_domain             = "drawing"
     display_name              = "Drawing Duel"
+    android                   = true
     supabase_organization_id  = "htvllqfeppqjdwgdbkuj" #Slug only
     auth0_permissions = {
       "edit:content"   = { description = "Access the prompt and title pregenerated contents" }
