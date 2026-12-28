@@ -84,10 +84,11 @@ fullstack_apps = {
     # 16 requests per instance instead of Python's default 1: the sign-in
     # burst and sketch downloads share warm instances. Each instance's
     # database pool (10 + 20 overflow) covers them.
-    function_http_concurrency = 16
-    custom_domain             = "drawing"
-    display_name              = "Drawing Duel"
-    supabase_organization_id  = "htvllqfeppqjdwgdbkuj" #Slug only
+    function_http_concurrency  = 16
+    custom_domain              = "drawing"
+    display_name               = "Drawing Duel"
+    supabase_organization_id   = "htvllqfeppqjdwgdbkuj" #Slug only
+    database_password_rotation = "2026-12-28"
     auth0_permissions = {
       "edit:content"   = { description = "Access the prompt and title pregenerated contents" }
       "manage:servers" = { description = "Manage servers" }
