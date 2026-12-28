@@ -64,13 +64,14 @@ resource "auth0_client" "docs" {
 resource "auth0_resource_server" "this" {
   count = var.fullstack_app.auth && var.fullstack_app.backend ? 1 : 0
 
-  name                 = "${var.fullstack_app.project_name} API"
-  identifier           = local.api_audience
-  signing_alg          = "RS256"
-  token_lifetime       = 3600
-  token_dialect        = "access_token_authz"
-  enforce_policies     = true
-  allow_offline_access = false
+  name             = "${var.fullstack_app.project_name} API"
+  identifier       = local.api_audience
+  signing_alg      = "RS256"
+  token_lifetime   = 3600
+  token_dialect    = "access_token_authz"
+  enforce_policies = true
+  # Refresh tokens, for the Android app only: the web app doesn't ask for them
+  allow_offline_access = local.android_sign_in
 }
 
 resource "auth0_resource_server_scope" "read_api" {
@@ -98,7 +99,7 @@ resource "auth0_role_permission" "user_read_api" {
 }
 
 locals {
-  # Keyed "<connection>-spa" / "<connection>-docs"; the docs client only exists with a backend
+  # Keyed "<connection>-spa" / "-docs" / "-android"; the docs client only exists with a backend
   auth0_connection_client_assignments = merge(
     {
       for name, connection_id in var.auth0_connection_ids : "${name}-spa" => {
@@ -112,6 +113,12 @@ locals {
         client        = "docs"
       } if var.fullstack_app.auth && var.fullstack_app.backend
     },
+    {
+      for name, connection_id in var.auth0_connection_ids : "${name}-android" => {
+        connection_id = connection_id
+        client        = "android"
+      } if local.android_sign_in
+    },
   )
 }
 
@@ -121,5 +128,9 @@ resource "auth0_connection_client" "this" {
   for_each = local.auth0_connection_client_assignments
 
   connection_id = each.value.connection_id
-  client_id     = each.value.client == "spa" ? auth0_client.this[0].id : auth0_client.docs[0].id
+  client_id = {
+    spa     = one(auth0_client.this[*].id)
+    docs    = one(auth0_client.docs[*].id)
+    android = one(auth0_client.android[*].id)
+  }[each.value.client]
 }
