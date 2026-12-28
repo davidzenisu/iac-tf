@@ -87,6 +87,11 @@ resource "azurerm_function_app_flex_consumption" "this" {
       SUPABASE_DB_PASSWORD = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.supabase_db_password[0].versionless_id})"
       DATABASE_URL         = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.database_url[0].versionless_id})"
     } : {},
+    # Not read by the app. On its own, the app only picks up a new password within 24 hours;
+    # a changed setting makes it read its Key Vault references again right away.
+    var.fullstack_app.database && var.fullstack_app.database_password_rotation != null ? {
+      DATABASE_PASSWORD_ROTATION = var.fullstack_app.database_password_rotation
+    } : {},
     var.fullstack_app.frontend && local.has_custom_domain ? {
       FRONTEND_URL = "https://${var.fullstack_app.custom_domain}.${var.zone_name}"
     } : {},

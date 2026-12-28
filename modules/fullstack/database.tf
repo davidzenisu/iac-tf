@@ -3,6 +3,11 @@ resource "random_password" "this" {
 
   length  = 16
   special = false
+
+  # A new value generates a new password
+  keepers = var.fullstack_app.database_password_rotation != null ? {
+    rotation = var.fullstack_app.database_password_rotation
+  } : null
 }
 
 resource "supabase_project" "this" {
