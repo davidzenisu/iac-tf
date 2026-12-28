@@ -33,14 +33,12 @@ env:
   AUTH0_CLIENT_SECRET: ${{ secrets.AUTH0_CLIENT_SECRET }}
 
 jobs:
-  terraform-plan:
-    name: 'Terraform Plan'
+  terraform:
+    name: 'Terraform Plan/Apply'
     runs-on: ubuntu-latest
     env:
-      #this is needed since we are running terraform with read-only permissions
+      # Not needed for the plan; the apply step turns it on again
       ARM_SKIP_PROVIDER_REGISTRATION: true
-    outputs:
-      tfplanExitCode: ${{ steps.tf-plan.outputs.exitcode }}
 
     steps:
     # Checkout the repository to the GitHub Actions runner
@@ -65,8 +63,7 @@ jobs:
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
     # Loads optional secrets from the bootstrap Key Vault as Terraform variables. Secrets that
-    # don't exist leave their variable unset. The apply job reuses the saved plan, so only the
-    # plan job needs them.
+    # don't exist leave their variable unset.
     - name: Load Optional Key Vault Secrets
       env:
         KEY_VAULT_NAME: ${{ secrets.AZURE_KEY_VAULT_NAME }}
@@ -140,13 +137,6 @@ jobs:
           exit 0
         fi
         
-    # Save plan to artifacts  
-    - name: Publish Terraform Plan
-      uses: actions/upload-artifact@v4
-      with:
-        name: tfplan
-        path: tfplan
-        
     # Create string output of Terraform Plan
     - name: Create String Output
       id: tf-plan-string
@@ -187,48 +177,11 @@ jobs:
                 repo: context.repo.repo,
                 body: body
             })
-                
-  terraform-apply:
-    name: 'Terraform Apply'
-    if: github.ref == 'refs/heads/main' && needs.terraform-plan.outputs.tfplanExitCode == 2
-    runs-on: ubuntu-latest
-    #environment: production
-    needs: [terraform-plan]
-    
-    steps:
-    # Checkout the repository to the GitHub Actions runner
-    - name: Checkout
-      uses: actions/checkout@v4
 
-    - name: 'Authenticate to GCP'
-      uses: 'google-github-actions/auth@v3'
-      with:
-        project_id: ${{ secrets.GCP_PROJECT_ID }}
-        workload_identity_provider: ${{ secrets.GCP_WORKLOAD_PROVIDER }}
-        service_account: ${{ secrets.GCP_SERVICE_ACCOUNT_ID }}
-        # Required for google play api
-        access_token_scopes: https://www.googleapis.com/auth/androidpublisher,https://www.googleapis.com/auth/cloud-platform
-        token_format: access_token
-        
-    # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
-
-    # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
-    - name: Terraform Init
-      run: |
-        terraform init \
-          -backend-config="resource_group_name=$ARM_BACKEND_RG" \
-          -backend-config="storage_account_name=$ARM_BACKEND_ST" \
-          -backend-config="container_name=$ARM_BACKEND_CONTAINER" \
-          -backend-config="key=$ARM_BACKEND_KEY"
-
-    # Download saved plan from artifacts  
-    - name: Download Terraform Plan
-      uses: actions/download-artifact@v4
-      with:
-        name: tfplan
-
-    # Terraform Apply
+    # Applies exactly the plan above, in the same job: a plan file holds sensitive values in plain
+    # text, so it has to stay on the runner.
     - name: Terraform Apply
+      if: github.ref == 'refs/heads/main' && steps.tf-plan.outputs.exitcode == 2
+      env:
+        ARM_SKIP_PROVIDER_REGISTRATION: false
       run: terraform apply -auto-approve tfplan
