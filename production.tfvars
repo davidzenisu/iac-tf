@@ -84,10 +84,14 @@ fullstack_apps = {
     # 16 requests per instance instead of Python's default 1: the sign-in
     # burst and sketch downloads share warm instances. Each instance's
     # database pool (10 + 20 overflow) covers them.
-    function_http_concurrency  = 16
-    custom_domain              = "drawing"
-    display_name               = "Drawing Duel"
-    android                    = true
+    function_http_concurrency = 16
+    custom_domain             = "drawing"
+    display_name              = "Drawing Duel"
+    android = {
+      app_id = "com.luvdav.drawing"
+      # The test key's (android-test-keystore)
+      sha256_cert_fingerprints = ["48:9F:4D:CB:DC:54:22:69:C8:8D:CA:02:3A:61:8F:8D:98:CB:87:90:3A:D9:16:CA:50:AD:6B:CB:74:BF:0B:3F"]
+    }
     supabase_organization_id   = "htvllqfeppqjdwgdbkuj" #Slug only
     database_password_rotation = "2026-12-28"
     auth0_permissions = {
