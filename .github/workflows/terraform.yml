@@ -107,9 +107,10 @@ jobs:
         terraform_wrapper: false
 
     # Initialize a new or existing Terraform working directory by creating initial files, loading any remote state, downloading modules, etc.
+    # Fails if .terraform.lock.hcl doesn't match the providers in use, instead of picking versions here that nobody committed.
     - name: Terraform Init
       run: |
-        terraform init \
+        terraform init -lockfile=readonly \
           -backend-config="resource_group_name=$ARM_BACKEND_RG" \
           -backend-config="storage_account_name=$ARM_BACKEND_ST" \
           -backend-config="container_name=$ARM_BACKEND_CONTAINER" \
