@@ -44,6 +44,10 @@ terraform init
 terraform plan -var='dns_records={test={name="test",content="test",type="TXT"}}' -var='zone_name=sample.com'
 ```
 
+## Provider lock file
+
+`.terraform.lock.hcl` pins the provider versions, so the plan on a pull request and the apply on `main` use the same ones. The workflow doesn't change it (`terraform init -lockfile=readonly`): if a provider was added or removed without updating the file, **Terraform Init** fails with "Provider dependency changes detected". Run `terraform init` locally (`terraform init -upgrade` to also update the providers) and commit the changed file.
+
 ## Fullstack applications
 
 Fullstack projects are configured through `fullstack_apps`. The root creates one instance of [`modules/fullstack/`](./modules/fullstack) per map entry and passes each project as a single object. The module is split by stack (`identity`, `key_vault`, `frontend`, `backend`, `storage`, `database`, and `auth`). Resource names are derived from each `project_name`; the map key identifies the module instance. The GitHub Actions identity and its `main`/pull-request OIDC credentials are always created. These five feature switches default to `true`:
