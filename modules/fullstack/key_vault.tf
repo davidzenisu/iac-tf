@@ -12,12 +12,19 @@ resource "azurerm_key_vault" "this" {
   soft_delete_retention_days = 7
 }
 
+# Read only: workflows only look secrets up, and a pull request must not be able to change what
+# production is deployed with
 resource "azurerm_role_assignment" "github_key_vault" {
   count = local.uses_azure ? 1 : 0
 
   scope                = azurerm_key_vault.this[0].id
-  role_definition_name = "Key Vault Secrets Officer"
+  role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.github[0].principal_id
+
+  # Workflows keep their access while the role is replaced
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "azurerm_role_assignment" "function_key_vault" {
