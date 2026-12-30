@@ -64,6 +64,8 @@ variable "fullstack_apps" {
     android = optional(object({
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
+      release                  = optional(bool, false)
+      play_app_id              = optional(string)
     }))
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
@@ -135,12 +137,17 @@ variable "play_store_developer_id" {
 }
 
 variable "android_apps" {
-  description = "A map of Android apps with the immutable GitHub OIDC subject token that may impersonate a dedicated service account."
+  description = "A map of Android apps with the immutable GitHub OIDC subject token that may impersonate a dedicated service account. Not for apps in fullstack_apps: those set android.release there."
   type = map(object({
     gh_oidc_subject = string
     android_app_id  = string
   }))
   default = {}
+
+  validation {
+    condition     = length(setintersection(keys(var.android_apps), keys(var.fullstack_apps))) == 0
+    error_message = "An app can't be in both android_apps and fullstack_apps."
+  }
 }
 
 variable "auth0_google_client_id" {
