@@ -14,17 +14,18 @@ Files are in `game-drawing-duel` unless it says otherwise.
 | What | Where | Made by |
 | --- | --- | --- |
 | App signing key: signs what players install | At Google (Play App Signing) | Google, when the app is created |
-| Upload key: proves that a bundle is ours | Key Vault `kvr-drawingduel-…`, secret `android-upload-keystore` | Terraform (this repository) |
-| Test key: signs the "Android test APK" builds | The app's other Key Vault, `android-test-keystore` | Terraform (this repository) |
-| Azure access: reads the release Key Vault | Identity `id-drawing-duel-release` | Terraform (this repository) |
+| Upload key: proves that a bundle is ours | The app's Key Vault `kv-drawingduel-…`, secret `android-upload-keystore` | Terraform (this repository) |
+| Test key: signs the "Android test APK" builds | The same Key Vault, `android-test-keystore` | Terraform (this repository) |
+| Azure access: reads the upload key and the build settings | Identity `id-drawing-duel-release` | Terraform (this repository) |
 | Google access: publishes the app | Service account `github-drawing-duel` | Terraform (this repository) |
 | Approval before each run | GitHub environment `release` | `.github/scripts/setup_android_release.sh` |
 | Lanes, store texts and images | `frontend/android/fastlane/` | `game-drawing-duel` |
 
 Azure and Google only let jobs of the GitHub environment `release` in, with
 federated credentials: there's no key file or password to keep or renew. Nobody
-needs the upload key on their own computer. The release Key Vault is apart from
-the app's own because every pull request's workflows can read that one.
+needs the upload key on their own computer. Among
+the workflows, only those jobs can read it: each identity has access to single
+secrets, not to the whole Key Vault.
 
 `fastlane init` and `fastlane supply init` aren't needed: the files they would
 create are there already.
@@ -202,18 +203,18 @@ workflow's run number, and the release notes are the latest version's in
 - **A bad release**: halt the rollout in the Play Console, then release a fixed
   version. Players can't go back to an older one.
 - **The upload key leaked or is lost**: raise `value_wo_version` of
-  `android_upload_keystore` in `modules/fullstack/android_release.tf`. Then the account owner asks for an
+  `android_upload_key` in `modules/fullstack/android_release.tf`. Then the account owner asks for an
   upload key reset on the app signing page, with the new certificate:
 
   ```sh
-  az keyvault secret show --vault-name <release vault> --name android-upload-keystore \
+  az keyvault secret show --vault-name <Key Vault> --name android-upload-keystore \
     --query value -o tsv | base64 --decode > upload.keystore
   keytool -exportcert -rfc -keystore upload.keystore -storepass android \
     -alias upload -file upload_certificate.pem
   rm upload.keystore
   ```
 
-  This needs the role Key Vault Secrets User on the release vault. Players notice
+  This needs the role Key Vault Secrets User on that secret or the Key Vault. Players notice
   nothing: the app signing key stays the same.
 - **Signing in opens the browser and stays there**: the app signing key's
   fingerprint is missing in Auth0 (step 6).

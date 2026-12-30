@@ -1,9 +1,10 @@
 output "github_credentials" {
   description = "Client IDs and tenant/subscription identifiers for GitHub Actions OIDC login, if the app uses Azure."
   value = local.uses_azure ? {
-    client_id       = azurerm_user_assigned_identity.github[0].client_id
-    tenant_id       = data.azurerm_client_config.current.tenant_id
-    subscription_id = data.azurerm_client_config.current.subscription_id
+    client_id              = azurerm_user_assigned_identity.github[0].client_id
+    pull_request_client_id = one(azurerm_user_assigned_identity.github_pull_request[*].client_id)
+    tenant_id              = data.azurerm_client_config.current.tenant_id
+    subscription_id        = data.azurerm_client_config.current.subscription_id
   } : null
 }
 
