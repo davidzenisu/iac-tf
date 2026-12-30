@@ -65,7 +65,10 @@ variable "fullstack_apps" {
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
       google_play = optional(object({
-        github_environments = set(string)
+        play_app_id         = optional(string)
+        github_environments = optional(set(string), ["release"])
+        admin               = optional(bool, false)
+        upload_key          = optional(bool, false)
       }))
     }))
     display_name               = optional(string)

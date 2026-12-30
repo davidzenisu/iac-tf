@@ -12,8 +12,9 @@ module "fullstack" {
   auth0_connection_ids = { for name, connection in auth0_connection.social : name => connection.id }
 
   google = {
-    project_id             = google_project_service.iam_api.project
-    workload_identity_pool = google_iam_workload_identity_pool.github.name
+    project_id                 = google_project_service.iam_api.project
+    workload_identity_pool     = google_iam_workload_identity_pool.github.name
+    workload_identity_provider = google_iam_workload_identity_pool_provider.github.name
   }
 
   providers = {

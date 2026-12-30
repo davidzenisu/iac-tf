@@ -30,11 +30,30 @@ resource "googleplay_user" "google_play" {
   ]
 }
 
-# The app has to exist on Google Play: access to a missing app fails the apply
-resource "googleplay_app_iam" "admin" {
-  count = local.google_play != null ? 1 : 0
+# Access to the app itself, only once it exists on Google Play: access to a missing app fails the
+# apply. The permissions are spelled out in two resources rather than chosen in one: the provider
+# fails to validate those that aren't literal.
+resource "googleplay_app_iam" "release" {
+  count = try(local.google_play.play_app_id, null) != null && !try(local.google_play.admin, false) ? 1 : 0
 
-  app_id  = var.fullstack_app.android.app_id
+  app_id  = local.google_play.play_app_id
+  user_id = googleplay_user.google_play[0].email
+
+  permissions = [
+    "CAN_MANAGE_DRAFT_APPS",
+    "CAN_MANAGE_PUBLIC_APKS",
+    "CAN_MANAGE_PUBLIC_LISTING",
+    "CAN_MANAGE_TRACK_APKS",
+    # Implied by the ones above
+    "CAN_VIEW_APP_QUALITY",
+    "CAN_VIEW_NON_FINANCIAL_DATA",
+  ]
+}
+
+resource "googleplay_app_iam" "admin" {
+  count = try(local.google_play.play_app_id, null) != null && try(local.google_play.admin, false) ? 1 : 0
+
+  app_id  = local.google_play.play_app_id
   user_id = googleplay_user.google_play[0].email
 
   permissions = [
