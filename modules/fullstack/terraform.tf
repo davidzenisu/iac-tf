@@ -16,6 +16,14 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 4.0"
     }
+    google = {
+      source  = "hashicorp/google"
+      version = "~> 7.0"
+    }
+    googleplay = {
+      source  = "Oliver-Binns/googleplay"
+      version = "~> 0.6"
+    }
     local = {
       source  = "hashicorp/local"
       version = "~> 2.9"
