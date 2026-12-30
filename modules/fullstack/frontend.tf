@@ -24,6 +24,15 @@ resource "azurerm_role_assignment" "github_static_web_app" {
   principal_id         = azurerm_user_assigned_identity.github[0].principal_id
 }
 
+# To read the deployment token
+resource "azurerm_role_assignment" "github_pull_request_static_web_app" {
+  count = var.fullstack_app.frontend ? 1 : 0
+
+  scope                = azurerm_static_web_app.this[0].id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.github_pull_request[0].principal_id
+}
+
 resource "cloudflare_record" "static_web_app" {
   count = var.fullstack_app.frontend && local.has_custom_domain ? 1 : 0
 

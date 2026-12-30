@@ -50,13 +50,24 @@ terraform plan -var='dns_records={test={name="test",content="test",type="TXT"}}'
 
 ## Fullstack applications
 
-Fullstack projects are configured through `fullstack_apps`. The root creates one instance of [`modules/fullstack/`](./modules/fullstack) per map entry and passes each project as a single object. The module is split by stack (`identity`, `key_vault`, `frontend`, `backend`, `storage`, `database`, and `auth`). Resource names are derived from each `project_name`; the map key identifies the module instance. The resource group, the Key Vault, and the GitHub Actions identity with its `main`/pull-request OIDC credentials are created for every app with a `frontend`, `backend`, `database` or `upload_key` (see `google_play` below). These five feature switches default to `true`:
+Fullstack projects are configured through `fullstack_apps`. The root creates one instance of [`modules/fullstack/`](./modules/fullstack) per map entry and passes each project as a single object. The module is split by stack (`identity`, `key_vault`, `frontend`, `backend`, `storage`, `database`, and `auth`). Resource names are derived from each `project_name`; the map key identifies the module instance. The resource group, the Key Vault, and the GitHub Actions identity for `main` are created for every app with a `frontend`, `backend`, `database` or `upload_key` (see `google_play` below); pull requests get an identity of their own with `frontend`. These five feature switches default to `true`:
 
 - `frontend` creates a Static Web App, its optional custom domain, and a Key Vault. The Key Vault is also created when `backend = true` so the Function App can access secrets.
 - `backend` creates a Linux Function App, its user-assigned identity, and a Storage Account. When the frontend and its custom domain are configured, the Function App receives `FRONTEND_URL` set to that HTTPS URL.
 - `storage` creates a private data container in that account (requires `backend = true`).
 - `database` creates a Supabase project with a Terraform-generated database password. A new value for `database_password_rotation` (e.g. the date) replaces the password in place: the project and its data stay. The Function App can't reach the database for a few minutes meanwhile, so do it at a quiet time.
 - `auth` creates an Auth0 SPA client and an API whose audience is the backend custom URL, with a `read:api` permission granted to users with the `user` role (requires `frontend = true`, `backend = true`, and `custom_domain`). New signups receive the `user` role through a tenant-wide Auth0 post-registration Action.
+
+An app's secrets are all in one Key Vault, and each identity can only read the ones it needs, listed in [`modules/fullstack/key_vault_access.tf`](./modules/fullstack/key_vault_access.tf):
+
+| Identity | Used by | Reads |
+| --- | --- | --- |
+| `id-<project>-github` | Workflows on `main` | What the app is built and deployed with, `database-url` and the Android test key included |
+| `id-<project>-github-pr` | Pull requests | What a preview of the frontend needs |
+| `id-<project>-release` | The GitHub environment `release` | The Android upload key, and what a release is built with |
+| `id-<project>-function` | The running backend | The secrets its app settings refer to |
+
+A workflow that needs another secret needs an entry there first. Don't give any of them a role on the whole Key Vault: it would include every secret, the upload key too. For now, two older ways in are still there, until their replacements work: the backend's role on the whole vault, and pull requests signing in as `id-<project>-github`.
 
 A sixth setting, `android`, is off by default. Set it to an object with the app's `app_id` to turn it on. It creates the key that signs the app's Android **test** builds and stores it in the app's Key Vault as `android-test-keystore`: a base64-encoded PKCS12 keystore with the alias `test` and the password `android` (not a secret: the Key Vault is what protects the key). The key is generated in an ephemeral resource and written through a write-only argument, so it's in neither the state nor the plan. It's written once; later applies leave it alone. Raising `value_wo_version` in `modules/fullstack/android.tf` replaces it, and then installed test builds have to be uninstalled before the next one. It isn't meant for Play Store releases, which have a key of their own (see `google_play` below).
 
@@ -67,9 +78,10 @@ Setting `google_play` in `android` lets the app's GitHub Actions publish it on G
 - `play_app_id` gives the service account access to the app. An app has to be created in the Play Console by hand, and access to one that doesn't exist fails the whole apply, so leave it out until then. It's what Google Play calls the app: until it's first published, the number in its Play Console URL (`.../app/<number>/...`, needs the `googleplay` provider 0.7.2 or later), afterwards its package name.
 - `github_environments` are the repository's GitHub environments whose jobs may impersonate the service account, by default only `release`.
 - `admin` gives it full control of the app, including who else has access, instead of only what releases need.
-- `upload_key` adds what else the release workflow needs, apart from the app's usual Key Vault, which pull requests can read:
-  - A second Key Vault (`kvr-<project>-<suffix>`) with the **upload key**, as `android-upload-keystore`: like the test key, a base64-encoded PKCS12 keystore made in an ephemeral resource, with the alias `upload` and the password `android`. The key that signs what players install is Google's (Play App Signing), so a lost or leaked upload key can be replaced: raise `value_wo_version` in `modules/fullstack/android_release.tf`, then the owner of the Play Console account asks for an upload key reset with the new certificate. The vault also has the settings the app is built with and how to sign in to Google.
-  - An identity (`id-<project>-release`) that may read this Key Vault, and nothing else. Only jobs of the GitHub environment `release` may use it.
+- `upload_key` adds what else the release workflow needs:
+  - The **upload key** in the app's Key Vault, as `android-upload-keystore`: like the test key, a base64-encoded PKCS12 keystore made in an ephemeral resource, with the alias `upload` and the password `android`. The key that signs what players install is Google's (Play App Signing), so a lost or leaked upload key can be replaced: raise `value_wo_version` in `modules/fullstack/android_release.tf`, then the owner of the Play Console account asks for an upload key reset with the new certificate.
+  - How to sign in to Google, as `google-workload-identity-provider` and `google-service-account`.
+  - An identity (`id-<project>-release`) that may read these and the settings the app is built with. Only jobs of the GitHub environment `release` may use it.
 
 The whole process, with every manual step, is described for Drawing Duel in [docs/android-release.md](./docs/android-release.md). Google's app signing key needs its fingerprint in `sha256_cert_fingerprints` too, next to the test key's.
 

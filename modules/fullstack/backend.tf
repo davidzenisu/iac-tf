@@ -149,6 +149,7 @@ resource "azurerm_function_app_flex_consumption" "this" {
   depends_on = [
     azurerm_role_assignment.function_storage,
     azurerm_role_assignment.function_key_vault,
+    azurerm_role_assignment.function_secrets,
     azurerm_role_assignment.app_storage_container,
   ]
 }
