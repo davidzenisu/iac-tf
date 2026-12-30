@@ -102,8 +102,9 @@ fullstack_apps = {
     android = {
       app_id = "com.luvdav.drawing"
       google_play = {
-        # Add play_app_id once the app is created in the Play Console (see docs/android-release.md)
-        upload_key = true
+        # The app's number until it's first published, then "com.luvdav.drawing" (see docs/android-release.md)
+        play_app_id = "4972846600895317704"
+        upload_key  = true
       }
       # The test key's (android-test-keystore)
       sha256_cert_fingerprints = ["48:9F:4D:CB:DC:54:22:69:C8:8D:CA:02:3A:61:8F:8D:98:CB:87:90:3A:D9:16:CA:50:AD:6B:CB:74:BF:0B:3F"]
