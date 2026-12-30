@@ -1,26 +1,34 @@
 resource "azurerm_resource_group" "this" {
+  count = local.uses_azure ? 1 : 0
+
   name     = "rg-${var.fullstack_app.project_name}"
   location = var.fullstack_app.location
 }
 
 resource "azurerm_user_assigned_identity" "github" {
+  count = local.uses_azure ? 1 : 0
+
   name                = "id-${var.fullstack_app.project_name}-github"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
 }
 
 resource "azurerm_federated_identity_credential" "github_main" {
+  count = local.uses_azure ? 1 : 0
+
   name                      = "gh-branch-main"
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  user_assigned_identity_id = azurerm_user_assigned_identity.github.id
+  user_assigned_identity_id = azurerm_user_assigned_identity.github[0].id
   subject                   = "${var.fullstack_app.github_subject_claim}:ref:refs/heads/main"
 }
 
 resource "azurerm_federated_identity_credential" "github_pull_request" {
+  count = local.uses_azure ? 1 : 0
+
   name                      = "gh-pullrequest"
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  user_assigned_identity_id = azurerm_user_assigned_identity.github.id
+  user_assigned_identity_id = azurerm_user_assigned_identity.github[0].id
   subject                   = "${var.fullstack_app.github_subject_claim}:pull_request"
 }

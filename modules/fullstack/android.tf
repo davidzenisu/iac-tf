@@ -4,7 +4,7 @@
 # Generated anew on every run, but only written with a new value_wo_version. Being ephemeral, it's
 # in neither the state nor the plan.
 ephemeral "local_command" "android_test_keystore" {
-  count = var.fullstack_app.android != null ? 1 : 0
+  count = var.fullstack_app.android != null && local.uses_azure ? 1 : 0
 
   command = "bash"
   arguments = ["-c", <<-SCRIPT
@@ -23,13 +23,13 @@ ephemeral "local_command" "android_test_keystore" {
 }
 
 resource "azurerm_key_vault_secret" "android_test_keystore" {
-  count = var.fullstack_app.android != null ? 1 : 0
+  count = var.fullstack_app.android != null && local.uses_azure ? 1 : 0
 
   name             = "android-test-keystore"
   content_type     = "application/x-pkcs12;base64"
   value_wo         = ephemeral.local_command.android_test_keystore[0].stdout
   value_wo_version = 1
-  key_vault_id     = azurerm_key_vault.this.id
+  key_vault_id     = azurerm_key_vault.this[0].id
 
   depends_on = [time_sleep.key_vault_rbac_propagation]
 }
@@ -92,7 +92,7 @@ resource "azurerm_key_vault_secret" "auth0_android_client_id" {
 
   name         = "auth0-android-client-id"
   value        = auth0_client.android[0].client_id
-  key_vault_id = azurerm_key_vault.this.id
+  key_vault_id = azurerm_key_vault.this[0].id
 
   depends_on = [time_sleep.key_vault_rbac_propagation]
 }

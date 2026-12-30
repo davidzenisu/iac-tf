@@ -9,8 +9,8 @@ resource "azurerm_user_assigned_identity" "android_release" {
   count = local.android_release ? 1 : 0
 
   name                = "id-${var.fullstack_app.project_name}-release"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
 }
 
 resource "azurerm_federated_identity_credential" "android_release" {
@@ -27,8 +27,8 @@ resource "azurerm_key_vault" "android_release" {
   count = local.android_release ? 1 : 0
 
   name                = "kvr-${substr(replace(var.fullstack_app.project_name, "-", ""), 0, 13)}-${local.suffix}"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
   tenant_id           = data.azurerm_client_config.current.tenant_id
   sku_name            = "standard"
 

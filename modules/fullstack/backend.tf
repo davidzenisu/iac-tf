@@ -3,8 +3,8 @@ resource "azurerm_storage_account" "this" {
 
   name = "st${substr(replace(var.fullstack_app.project_name, "-", ""), 0, 16)}${local.suffix}"
 
-  location                   = azurerm_resource_group.this.location
-  resource_group_name        = azurerm_resource_group.this.name
+  location                   = azurerm_resource_group.this[0].location
+  resource_group_name        = azurerm_resource_group.this[0].name
   account_tier               = "Standard"
   account_replication_type   = "LRS"
   account_kind               = "StorageV2"
@@ -19,8 +19,8 @@ resource "azurerm_service_plan" "this" {
   count = var.fullstack_app.backend ? 1 : 0
 
   name                = "asp-${var.fullstack_app.project_name}-${local.suffix}"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
   os_type             = "Linux"
   sku_name            = "FC1"
 }
@@ -29,8 +29,8 @@ resource "azurerm_user_assigned_identity" "function" {
   count = var.fullstack_app.backend ? 1 : 0
 
   name                = "id-${var.fullstack_app.project_name}-function"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
 }
 
 resource "azurerm_role_assignment" "function_storage" {
@@ -47,8 +47,8 @@ resource "azurerm_user_assigned_identity" "app" {
   count = var.fullstack_app.backend ? 1 : 0
 
   name                = "id-${var.fullstack_app.project_name}-app"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
 }
 
 resource "azurerm_role_assignment" "app_storage_container" {
@@ -63,8 +63,8 @@ resource "azurerm_function_app_flex_consumption" "this" {
   count = var.fullstack_app.backend ? 1 : 0
 
   name                = "func-${var.fullstack_app.project_name}-${local.suffix}"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
   service_plan_id     = azurerm_service_plan.this[0].id
 
   https_only                                     = true
@@ -172,7 +172,7 @@ resource "azurerm_role_assignment" "github_function" {
 
   scope                = azurerm_function_app_flex_consumption.this[0].id
   role_definition_name = "Website Contributor"
-  principal_id         = azurerm_user_assigned_identity.github.principal_id
+  principal_id         = azurerm_user_assigned_identity.github[0].principal_id
 }
 
 resource "cloudflare_record" "function_app" {
