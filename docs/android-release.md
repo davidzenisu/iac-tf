@@ -37,11 +37,10 @@ Steps marked 👤 only work by hand, in a browser.
 
 - **Developer account**: identity, address, phone number and email verified
   (Play Console → **Settings** → **Developer account**).
-- **Personal or organisation?** A personal account created after 13 November
-  2023 has to run a closed test with at least **12 testers for 14 days in a row**
-  before it may publish to everyone. Organisation accounts don't, but need a
-  D-U-N-S number. See
-  [Google's page](https://support.google.com/googleplay/android-developer/answer/14151465).
+- **No 12 testers needed**: Google asks personal accounts created after 13 November
+  2023 for a closed test with
+  [12 testers for 14 days](https://support.google.com/googleplay/android-developer/answer/14151465)
+  before publishing to everyone. Ours is a personal one from 2022.
 - **App id**: `com.luvdav.drawing` can never change once it's uploaded.
 - **Address**: Google shows a developer's contact details on the store page.
   Check which of yours it will show before publishing.
@@ -136,7 +135,7 @@ them against the app before sending:
 | Ads | No |
 | App access | Everything needs a sign-in: give Google an account that works without a second factor, and a server to look at (a server only starts with 5 players) |
 | Content rating | A game in which users interact and share content they make (drawings, messages). No real money, no gambling. The summons are random but only cost what's earned by playing |
-| Target audience | Not for children: 13 and up at the very least, which keeps the Families policy out. Drawings from other players make 16 and up the safer choice |
+| Target audience | 16 and older: only the age groups 16–17 and 18 and over. That keeps the Families policy out |
 | Data safety | See below |
 | Government, finance, health, news | No |
 
@@ -159,9 +158,8 @@ change them in `game-drawing-duel`.
 
 1. Set up the closed test's countries and testers in the Play Console, then run
    **promote to closed testing**. Google reviews it first.
-2. Personal account: keep at least 12 testers opted in for 14 days in a row, who
-   open the app now and then. Two servers of 6 friends would do. Then apply for
-   production access on the console's dashboard, with what the testers said.
+2. Let a few friends play for some days. This is optional for our account, but
+   it's the last check before strangers get the app.
 3. Choose the production countries. Then run **promote to production** with a
    rollout of 0.2, watch **Android vitals**, and raise it with **change
    production rollout**.
@@ -176,6 +174,7 @@ change them in `game-drawing-duel`.
 - [ ] **Reporting content and blocking players**, and accepting terms of use
       before drawing: Google asks for them in apps with content made by users
       ([#707](https://github.com/davidzenisu/game-drawing-duel/issues/707)).
+- [ ] The **sponsor banner** is gone from the title screen ([#711](https://github.com/davidzenisu/game-drawing-duel/issues/711)).
 - [ ] **Old versions**: the web app is always the latest, an installed app isn't.
       The API has to keep working for old versions, or tell them to update ([#708](https://github.com/davidzenisu/game-drawing-duel/issues/708)).
 - [ ] The Android app doesn't sell anything or link to the web shop ([#424](https://github.com/davidzenisu/game-drawing-duel/issues/424)).
