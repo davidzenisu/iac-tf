@@ -60,7 +60,7 @@ resource "google_service_account" "github_actions" {
 }
 
 resource "google_service_account_iam_member" "github_actions_wif_pr" {
-  for_each = var.android_apps
+  for_each = { for key, app in var.android_apps : key => app if contains(app.github_environments, "pr") }
 
   service_account_id = google_service_account.github_actions[each.key].name
   role               = "roles/iam.workloadIdentityUser"
@@ -68,7 +68,7 @@ resource "google_service_account_iam_member" "github_actions_wif_pr" {
 }
 
 resource "google_service_account_iam_member" "github_actions_wif_main" {
-  for_each = var.android_apps
+  for_each = { for key, app in var.android_apps : key => app if contains(app.github_environments, "main") }
 
   service_account_id = google_service_account.github_actions[each.key].name
   role               = "roles/iam.workloadIdentityUser"
@@ -76,7 +76,7 @@ resource "google_service_account_iam_member" "github_actions_wif_main" {
 }
 
 resource "google_service_account_iam_member" "github_actions_wif_release" {
-  for_each = var.android_apps
+  for_each = { for key, app in var.android_apps : key => app if contains(app.github_environments, "release") }
 
   service_account_id = google_service_account.github_actions[each.key].name
   role               = "roles/iam.workloadIdentityUser"
@@ -93,15 +93,34 @@ resource "googleplay_user" "github_actions" {
   ]
 }
 
+# Access to the apps on Google Play, which have to exist there first. The permissions are spelled
+# out here rather than taken from a variable: the provider fails to validate those.
 resource "googleplay_app_iam" "github_actions" {
-  for_each = var.android_apps
+  for_each = { for key, app in var.android_apps : key => app if app.play_access == "admin" }
 
-  app_id  = each.value.android_app_id
+  app_id  = coalesce(each.value.play_app_id, each.value.android_app_id)
   user_id = googleplay_user.github_actions[each.key].email
 
   permissions = [
     "CAN_MANAGE_PERMISSIONS",
     "CAN_VIEW_FINANCIAL_DATA"
+  ]
+}
+
+resource "googleplay_app_iam" "github_actions_release" {
+  for_each = { for key, app in var.android_apps : key => app if app.play_access == "release" }
+
+  app_id  = coalesce(each.value.play_app_id, each.value.android_app_id)
+  user_id = googleplay_user.github_actions[each.key].email
+
+  permissions = [
+    "CAN_MANAGE_DRAFT_APPS",
+    "CAN_MANAGE_PUBLIC_APKS",
+    "CAN_MANAGE_PUBLIC_LISTING",
+    "CAN_MANAGE_TRACK_APKS",
+    # Implied by the ones above
+    "CAN_VIEW_APP_QUALITY",
+    "CAN_VIEW_NON_FINANCIAL_DATA",
   ]
 }
 

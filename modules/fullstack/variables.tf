@@ -16,6 +16,7 @@ variable "fullstack_app" {
     android = optional(object({
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
+      release                  = optional(bool, false)
     }))
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
@@ -68,4 +69,13 @@ variable "auth0_domain" {
     condition     = !var.fullstack_app.auth || var.auth0_domain != null
     error_message = "auth0_domain must be provided when auth is enabled."
   }
+}
+
+variable "google_play" {
+  description = "How the app's release workflow signs in to Google Play: the workload identity provider and the service account to impersonate. Only used with android.release."
+  type = object({
+    workload_identity_provider = string
+    service_account            = string
+  })
+  default = null
 }
