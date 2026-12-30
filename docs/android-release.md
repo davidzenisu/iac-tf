@@ -18,7 +18,7 @@ Files are in `game-drawing-duel` unless it says otherwise.
 | Test key: signs the "Android test APK" builds | The same Key Vault, `android-test-keystore` | Terraform (this repository) |
 | Azure access: reads the upload key and the build settings | Identity `id-drawing-duel-release` | Terraform (this repository) |
 | Google access: publishes the app | Service account `github-drawing-duel` | Terraform (this repository) |
-| Approval before each run | GitHub environment `release` | `.github/scripts/setup_android_release.sh` |
+| Approval before each run | GitHub environment `release` | By hand (step 3) |
 | Lanes, store texts and images | `frontend/android/fastlane/` | `game-drawing-duel` |
 
 Azure and Google only let jobs of the GitHub environment `release` in, with
@@ -52,18 +52,34 @@ Merge the change to `production.tfvars` that sets `upload_key = true` for
 `drawing-duel`. The Terraform workflow creates everything marked "this
 repository" above. The service account can't reach the app yet: Google refuses access to an app that doesn't exist.
 
-### 3. Set up the GitHub environment
+### 3. Set up the GitHub environment 👤
 
-With the Azure CLI and the GitHub CLI signed in on your computer, in
-`game-drawing-duel`:
+By hand for now; it's meant to move to Terraform in this repository.
 
-```sh
-.github/scripts/setup_android_release.sh
-```
+1. In the [Azure Portal](https://portal.azure.com), open the resource group
+   `rg-drawing-duel` → `id-drawing-duel-release` and copy its **Client ID**. Or
+   with the Azure CLI:
 
-It creates the environment `release`, usable from `main` only, with you as the
-one to approve each run, and stores the identity's id and the Key Vault's name
-in it. Run it again any time; it changes nothing that's right already.
+   ```sh
+   az identity show --resource-group rg-drawing-duel --name id-drawing-duel-release \
+     --query clientId --output tsv
+   ```
+
+2. In `game-drawing-duel`, [**Settings** → **Environments**](https://github.com/davidzenisu/game-drawing-duel/settings/environments)
+   → **New environment**, named exactly `release`: Azure and Google only let
+   that name in.
+3. **Required reviewers**: tick it, add yourself and save. Leave **Prevent
+   self-review** off, or you can't approve the runs you start.
+4. **Deployment branches and tags**: choose **Selected branches and tags**, then
+   add a rule for the branch `main`.
+5. **Environment variables** → **Add environment variable**:
+   `AZURE_RELEASE_CLIENT_ID`, with the client ID from the first step. It isn't
+   a secret.
+
+The Key Vault's name and the tenant come from the repository's secrets
+`AZURE_KEY_VAULT_NAME` and `AZURE_TENANT_ID`, which are there already. All the
+values an app's repository needs are listed under
+[Connecting an app's repository](../README.md#connecting-an-apps-repository).
 
 ### 4. Build the first bundle
 
