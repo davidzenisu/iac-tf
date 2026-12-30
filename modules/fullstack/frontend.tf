@@ -2,8 +2,8 @@ resource "azurerm_static_web_app" "this" {
   count = var.fullstack_app.frontend ? 1 : 0
 
   name                = "swa-${var.fullstack_app.project_name}-${local.suffix}"
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
+  location            = azurerm_resource_group.this[0].location
+  resource_group_name = azurerm_resource_group.this[0].name
   sku_tier            = "Free"
   sku_size            = "Free"
 
@@ -21,7 +21,7 @@ resource "azurerm_role_assignment" "github_static_web_app" {
 
   scope                = azurerm_static_web_app.this[0].id
   role_definition_name = "Contributor"
-  principal_id         = azurerm_user_assigned_identity.github.principal_id
+  principal_id         = azurerm_user_assigned_identity.github[0].principal_id
 }
 
 resource "cloudflare_record" "static_web_app" {

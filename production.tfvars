@@ -58,13 +58,6 @@ github_org_id = "32648667"
 
 play_store_developer_id = "6400912963140305270"
 
-android_apps = {
-  "game-gods-pet" = {
-    gh_oidc_subject = "repo:davidzenisu@32648667/game-gods-pet@1014907206"
-    android_app_id  = "com.luvdav.godspet"
-  }
-}
-
 # Placeholder branding values; replace them before merging
 auth0_branding = {
   friendly_name         = "Ovid Games"
@@ -75,6 +68,23 @@ auth0_branding = {
 }
 
 fullstack_apps = {
+  # Only the Android app; its website is in static_web_apps
+  "game-gods-pet" = {
+    project_name         = "game-gods-pet"
+    location             = "westeurope"
+    github_subject_claim = "repo:davidzenisu@32648667/game-gods-pet@1014907206"
+    frontend             = false
+    backend              = false
+    storage              = false
+    database             = false
+    auth                 = false
+    android = {
+      app_id = "com.luvdav.godspet"
+      google_play = {
+        github_environments = ["pr", "main", "release"]
+      }
+    }
+  }
   "drawing-duel" = {
     project_name             = "drawing-duel"
     location                 = "westeurope"

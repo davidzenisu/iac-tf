@@ -64,6 +64,9 @@ variable "fullstack_apps" {
     android = optional(object({
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
+      google_play = optional(object({
+        github_environments = set(string)
+      }))
     }))
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
@@ -132,15 +135,6 @@ variable "play_store_developer_id" {
   description = "The Google Play Developer ID. Ideally passed as senstive environment variables (e.g. GitHub secret)."
   type        = string
   default     = null
-}
-
-variable "android_apps" {
-  description = "A map of Android apps with the immutable GitHub OIDC subject token that may impersonate a dedicated service account."
-  type = map(object({
-    gh_oidc_subject = string
-    android_app_id  = string
-  }))
-  default = {}
 }
 
 variable "auth0_google_client_id" {
