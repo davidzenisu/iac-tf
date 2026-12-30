@@ -17,7 +17,7 @@ Files are in `game-drawing-duel` unless it says otherwise.
 | Upload key: proves that a bundle is ours | Key Vault `kvr-drawingduel-…`, secret `android-upload-keystore` | Terraform (this repository) |
 | Test key: signs the "Android test APK" builds | The app's other Key Vault, `android-test-keystore` | Terraform (this repository) |
 | Azure access: reads the release Key Vault | Identity `id-drawing-duel-release` | Terraform (this repository) |
-| Google access: publishes the app | Service account `github-game-drawing-duel` | Terraform (this repository) |
+| Google access: publishes the app | Service account `github-drawing-duel` | Terraform (this repository) |
 | Approval before each run | GitHub environment `release` | `.github/scripts/setup_android_release.sh` |
 | Lanes, store texts and images | `frontend/android/fastlane/` | `game-drawing-duel` |
 
@@ -48,8 +48,8 @@ Steps marked 👤 only work by hand, in a browser.
 ### 2. Create the keys and access
 
 Merge the change to `production.tfvars` that sets `release = true` for `drawing-duel`. The
-Terraform workflow creates everything marked "this repository" above. `play_access` is
-still `"none"`: Google refuses access to an app that doesn't exist yet.
+Terraform workflow creates everything marked "this repository" above. The service
+account can't reach the app yet: Google refuses access to an app that doesn't exist.
 
 ### 3. Set up the GitHub environment
 
@@ -95,16 +95,12 @@ In this repository:
 1. Update the Google Play provider to 0.7.2 or later, which knows both names of
    an app (number and package name):
    `terraform init -upgrade`, then commit `.terraform.lock.hcl`.
-2. In `production.tfvars`, for `game-drawing-duel` in `android_apps`:
-
-   ```hcl
-   play_access = "release"
-   play_app_id = "<number from step 5>"
-   ```
-
-3. For `drawing-duel` in `fullstack_apps`, add the app signing key's fingerprint
-   to `sha256_cert_fingerprints`, **next to** the test key's. Without it, signing
-   in never returns to the app installed from Google Play.
+2. In `production.tfvars`, in the `android` settings of `drawing-duel`:
+   - add `play_app_id = "<number from step 5>"`, which gives the workflow access
+     to the app,
+   - add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
+     to** the test key's. Without it, signing in never returns to the app
+     installed from Google Play.
 
 Once applied, run the workflow with **check access**. New access can take a
 while to work; if it's refused, try again later.
@@ -163,8 +159,8 @@ change them in `game-drawing-duel`.
 3. Choose the production countries. Then run **promote to production** with a
    rollout of 0.2, watch **Android vitals**, and raise it with **change
    production rollout**.
-4. Once published, remove `play_app_id` in `production.tfvars`: Google now goes by the
-   package name.
+4. Once published, change `play_app_id` in `production.tfvars` to
+   `"com.luvdav.drawing"`: Google now goes by the package name.
 
 ## What has to be ready before publishing
 
@@ -222,7 +218,7 @@ workflow's run number, and the release notes are the latest version's in
 - **Signing in opens the browser and stays there**: the app signing key's
   fingerprint is missing in Auth0 (step 6).
 - **"Package not found"**: no bundle was uploaded by hand yet (step 5), or
-  `play_access` is still `"none"`.
+  `play_app_id` isn't set (step 6) or doesn't match any more (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running
   an old one.
 

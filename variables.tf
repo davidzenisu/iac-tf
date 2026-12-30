@@ -65,6 +65,7 @@ variable "fullstack_apps" {
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
       release                  = optional(bool, false)
+      play_app_id              = optional(string)
     }))
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
@@ -112,14 +113,6 @@ variable "fullstack_apps" {
   }
 
   validation {
-    condition = alltrue([
-      for app in values(var.fullstack_apps) :
-      !try(app.android.release, false) || contains(values(var.android_apps)[*].android_app_id, app.android.app_id)
-    ])
-    error_message = "An app with android.release needs an entry with the same app id in android_apps, for its access to Google Play."
-  }
-
-  validation {
     condition = (
       var.zone_name != null ||
       alltrue([
@@ -144,35 +137,16 @@ variable "play_store_developer_id" {
 }
 
 variable "android_apps" {
-  description = <<DESCRIPTION
-A map of Android apps, each with a Google service account its GitHub Actions workflows may impersonate to publish it on Google Play.
-
-- `gh_oidc_subject` - The immutable GitHub OIDC subject of the app's repository, without the environment.
-- `android_app_id` - The app's package name.
-- `github_environments` - (Optional) The GitHub environments whose jobs may impersonate the service account, out of `pr`, `main` and `release`. Defaults to all three.
-- `play_access` - (Optional) What the service account may do with the app on Google Play: `admin` (everything, including giving others access), `release` (releases on every track and the store listing) or `none`. Use `none` until the app is created in the Play Console, which only works by hand: access to an app that doesn't exist fails the apply. Defaults to `admin`.
-- `play_app_id` - (Optional) What Google Play calls the app, when it isn't the package name: an app that was never published goes by the number in its Play Console URL (`.../app/<number>/...`).
-DESCRIPTION
+  description = "A map of Android apps with the immutable GitHub OIDC subject token that may impersonate a dedicated service account. Not for apps in fullstack_apps: those set android.release there."
   type = map(object({
-    gh_oidc_subject     = string
-    android_app_id      = string
-    github_environments = optional(set(string), ["pr", "main", "release"])
-    play_access         = optional(string, "admin")
-    play_app_id         = optional(string)
+    gh_oidc_subject = string
+    android_app_id  = string
   }))
   default = {}
 
   validation {
-    condition = alltrue([
-      for app in values(var.android_apps) :
-      length(setsubtract(app.github_environments, ["pr", "main", "release"])) == 0
-    ])
-    error_message = "github_environments only takes pr, main and release."
-  }
-
-  validation {
-    condition     = alltrue([for app in values(var.android_apps) : contains(["admin", "release", "none"], app.play_access)])
-    error_message = "play_access must be admin, release or none."
+    condition     = length(setintersection(keys(var.android_apps), keys(var.fullstack_apps))) == 0
+    error_message = "An app can't be in both android_apps and fullstack_apps."
   }
 }
 

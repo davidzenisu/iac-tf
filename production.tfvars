@@ -63,13 +63,6 @@ android_apps = {
     gh_oidc_subject = "repo:davidzenisu@32648667/game-gods-pet@1014907206"
     android_app_id  = "com.luvdav.godspet"
   }
-  "game-drawing-duel" = {
-    gh_oidc_subject     = "repo:davidzenisu@32648667/game-drawing-duel@1361817871"
-    android_app_id      = "com.luvdav.drawing"
-    github_environments = ["release"]
-    # Change to "release", with play_app_id, once the app is created in the Play Console (see README)
-    play_access = "none"
-  }
 }
 
 # Placeholder branding values; replace them before merging
@@ -97,6 +90,7 @@ fullstack_apps = {
     android = {
       app_id  = "com.luvdav.drawing"
       release = true
+      # Add play_app_id once the app is created in the Play Console (see docs/android-release.md)
       # The test key's (android-test-keystore)
       sha256_cert_fingerprints = ["48:9F:4D:CB:DC:54:22:69:C8:8D:CA:02:3A:61:8F:8D:98:CB:87:90:3A:D9:16:CA:50:AD:6B:CB:74:BF:0B:3F"]
     }
