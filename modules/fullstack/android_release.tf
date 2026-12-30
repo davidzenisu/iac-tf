@@ -2,7 +2,7 @@
 # environment `release` get in, which asks for an approval first. The app's other workflows
 # (pull requests included) read its Key Vault, but not this one.
 locals {
-  android_release = try(var.fullstack_app.android.release, false)
+  android_release = try(local.google_play.upload_key, false)
 }
 
 resource "azurerm_user_assigned_identity" "android_release" {
@@ -109,8 +109,8 @@ locals {
   # Where the release workflow finds its access to Google Play, and the settings the app is built with
   android_release_settings = local.android_release ? merge(
     {
-      "google-workload-identity-provider" = var.google_play.workload_identity_provider
-      "google-service-account"            = var.google_play.service_account
+      "google-workload-identity-provider" = var.google.workload_identity_provider
+      "google-service-account"            = google_service_account.google_play[0].email
     },
     local.android_sign_in ? {
       "auth0-domain"            = var.auth0_domain

@@ -16,7 +16,12 @@ variable "fullstack_app" {
     android = optional(object({
       app_id                   = string
       sha256_cert_fingerprints = optional(list(string), [])
-      release                  = optional(bool, false)
+      google_play = optional(object({
+        play_app_id         = optional(string)
+        github_environments = optional(set(string), ["release"])
+        admin               = optional(bool, false)
+        upload_key          = optional(bool, false)
+      }))
     }))
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
@@ -71,11 +76,11 @@ variable "auth0_domain" {
   }
 }
 
-variable "google_play" {
-  description = "How the app's release workflow signs in to Google Play: the workload identity provider and the service account to impersonate. Only used with android.release."
+variable "google" {
+  description = "Where the app's Google service account is created, and the workload identity pool and provider GitHub Actions sign in through. Only used with android.google_play."
   type = object({
+    project_id                 = string
+    workload_identity_pool     = string
     workload_identity_provider = string
-    service_account            = string
   })
-  default = null
 }

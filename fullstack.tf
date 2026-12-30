@@ -11,15 +11,18 @@ module "fullstack" {
 
   auth0_connection_ids = { for name, connection in auth0_connection.social : name => connection.id }
 
-  google_play = try(each.value.android.release, false) ? {
+  google = {
+    project_id                 = google_project_service.iam_api.project
+    workload_identity_pool     = google_iam_workload_identity_pool.github.name
     workload_identity_provider = google_iam_workload_identity_pool_provider.github.name
-    service_account            = google_service_account.github_actions[each.key].email
-  } : null
+  }
 
   providers = {
     auth0      = auth0
     azurerm    = azurerm
     cloudflare = cloudflare
+    google     = google
+    googleplay = googleplay
     local      = local
     random     = random
     supabase   = supabase

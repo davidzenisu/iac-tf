@@ -242,3 +242,34 @@ moved {
   from = module.fullstack.azurerm_key_vault_secret.api_custom_domain["drawing-duel"]
   to   = module.fullstack["drawing-duel"].azurerm_key_vault_secret.api_custom_domain[0]
 }
+
+# State migration for Google Play access from android_apps to the fullstack module.
+moved {
+  from = google_service_account.github_actions["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].google_service_account.google_play[0]
+}
+
+moved {
+  from = google_service_account_iam_member.github_actions_wif_pr["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].google_service_account_iam_member.google_play["pr"]
+}
+
+moved {
+  from = google_service_account_iam_member.github_actions_wif_main["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].google_service_account_iam_member.google_play["main"]
+}
+
+moved {
+  from = google_service_account_iam_member.github_actions_wif_release["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].google_service_account_iam_member.google_play["release"]
+}
+
+moved {
+  from = googleplay_user.github_actions["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].googleplay_user.google_play[0]
+}
+
+moved {
+  from = googleplay_app_iam.github_actions["game-gods-pet"]
+  to   = module.fullstack["game-gods-pet"].googleplay_app_iam.admin[0]
+}

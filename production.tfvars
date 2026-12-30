@@ -58,13 +58,6 @@ github_org_id = "32648667"
 
 play_store_developer_id = "6400912963140305270"
 
-android_apps = {
-  "game-gods-pet" = {
-    gh_oidc_subject = "repo:davidzenisu@32648667/game-gods-pet@1014907206"
-    android_app_id  = "com.luvdav.godspet"
-  }
-}
-
 # Placeholder branding values; replace them before merging
 auth0_branding = {
   friendly_name         = "Ovid Games"
@@ -75,6 +68,25 @@ auth0_branding = {
 }
 
 fullstack_apps = {
+  # Only the Android app; its website is in static_web_apps
+  "game-gods-pet" = {
+    project_name         = "game-gods-pet"
+    location             = "westeurope"
+    github_subject_claim = "repo:davidzenisu@32648667/game-gods-pet@1014907206"
+    frontend             = false
+    backend              = false
+    storage              = false
+    database             = false
+    auth                 = false
+    android = {
+      app_id = "com.luvdav.godspet"
+      google_play = {
+        play_app_id         = "com.luvdav.godspet"
+        github_environments = ["pr", "main", "release"]
+        admin               = true
+      }
+    }
+  }
   "drawing-duel" = {
     project_name             = "drawing-duel"
     location                 = "westeurope"
@@ -88,9 +100,11 @@ fullstack_apps = {
     custom_domain             = "drawing"
     display_name              = "Drawing Duel"
     android = {
-      app_id  = "com.luvdav.drawing"
-      release = true
-      # Add play_app_id once the app is created in the Play Console (see docs/android-release.md)
+      app_id = "com.luvdav.drawing"
+      google_play = {
+        # Add play_app_id once the app is created in the Play Console (see docs/android-release.md)
+        upload_key = true
+      }
       # The test key's (android-test-keystore)
       sha256_cert_fingerprints = ["48:9F:4D:CB:DC:54:22:69:C8:8D:CA:02:3A:61:8F:8D:98:CB:87:90:3A:D9:16:CA:50:AD:6B:CB:74:BF:0B:3F"]
     }

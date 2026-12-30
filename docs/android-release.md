@@ -47,9 +47,9 @@ Steps marked 👤 only work by hand, in a browser.
 
 ### 2. Create the keys and access
 
-Merge the change to `production.tfvars` that sets `release = true` for `drawing-duel`. The
-Terraform workflow creates everything marked "this repository" above. The service
-account can't reach the app yet: Google refuses access to an app that doesn't exist.
+Merge the change to `production.tfvars` that sets `upload_key = true` for
+`drawing-duel`. The Terraform workflow creates everything marked "this
+repository" above. The service account can't reach the app yet: Google refuses access to an app that doesn't exist.
 
 ### 3. Set up the GitHub environment
 
@@ -96,8 +96,8 @@ In this repository:
    an app (number and package name):
    `terraform init -upgrade`, then commit `.terraform.lock.hcl`.
 2. In `production.tfvars`, in the `android` settings of `drawing-duel`:
-   - add `play_app_id = "<number from step 5>"`, which gives the workflow access
-     to the app,
+   - add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
+     workflow access to the app,
    - add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
      to** the test key's. Without it, signing in never returns to the app
      installed from Google Play.
