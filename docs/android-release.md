@@ -77,7 +77,9 @@ By hand for now; it's meant to move to Terraform in this repository.
    a secret.
 
 The Key Vault's name and the tenant come from the repository's secrets
-`AZURE_KEY_VAULT_NAME` and `AZURE_TENANT_ID`, which are there already.
+`AZURE_KEY_VAULT_NAME` and `AZURE_TENANT_ID`, which are there already. All the
+values an app's repository needs are listed under
+[Connecting an app's repository](../README.md#connecting-an-apps-repository).
 
 ### 4. Build the first bundle
 

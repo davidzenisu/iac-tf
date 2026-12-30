@@ -140,3 +140,35 @@ fullstack_apps = {
 ```
 
 Set the provider credentials through `SUPABASE_ACCESS_TOKEN`, `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, and `AUTH0_CLIENT_SECRET`. Each module instance exposes its GitHub OIDC client/tenant/subscription identifiers, Auth0 client ID and API audience, and Supabase project ID; the database password is kept in Terraform state and is not output. The Function App receives the Auth0 issuer, audience, and required scope as settings. Its handler must validate RS256 access tokens against those values and require `read:api`; Auth0 resource-server configuration does not enforce checks in application code by itself.
+
+### Connecting an app's repository
+
+An app's workflows need a few values in the settings of the app's own repository (**Settings** → **Secrets and variables** → **Actions**). Terraform doesn't write them yet, so add them by hand once the app's resources exist:
+
+| Name | Kind | Value | Needed for |
+| --- | --- | --- | --- |
+| `AZURE_TENANT_ID` | Secret | The Azure tenant | Signing in to Azure |
+| `AZURE_SUBSCRIPTION_ID` | Secret | The Azure subscription | Signing in to Azure |
+| `AZURE_CLIENT_ID` | Secret | Client ID of `id-<project>-github` | Workflows on `main` |
+| `AZURE_KEY_VAULT_NAME` | Secret | Name of the app's Key Vault, `kv-<project>-<suffix>` | Reading the app's secrets |
+| `AZURE_PULL_REQUEST_CLIENT_ID` | Variable | Client ID of `id-<project>-github-pr` | Pull requests, once the app's workflow uses it |
+| `AZURE_RELEASE_CLIENT_ID` | Variable of the environment `release` | Client ID of `id-<project>-release` | Android releases, only with `upload_key` |
+
+This repository has secrets with some of the same names, created by `.bootstrap`. `AZURE_CLIENT_ID` and `AZURE_KEY_VAULT_NAME` have **other values** there: never copy them to an app. None of the values is a password, as the workflows sign in with federated credentials.
+
+With the Azure CLI and the GitHub CLI signed in, for Drawing Duel:
+
+```sh
+repo=davidzenisu/game-drawing-duel
+project=drawing-duel
+group="rg-$project"
+client_id() { az identity show --resource-group "$group" --name "$1" --query clientId --output tsv; }
+
+gh secret set AZURE_TENANT_ID --repo "$repo" --body "$(az account show --query tenantId --output tsv)"
+gh secret set AZURE_SUBSCRIPTION_ID --repo "$repo" --body "$(az account show --query id --output tsv)"
+gh secret set AZURE_CLIENT_ID --repo "$repo" --body "$(client_id "id-$project-github")"
+gh secret set AZURE_KEY_VAULT_NAME --repo "$repo" --body "$(az keyvault list --resource-group "$group" --query '[0].name' --output tsv)"
+gh variable set AZURE_PULL_REQUEST_CLIENT_ID --repo "$repo" --body "$(client_id "id-$project-github-pr")"
+```
+
+`az account show` has to show the subscription the app is in; `az account set` changes it. The environment `release` has to exist before its variable: see step 3 of the [release guide](./docs/android-release.md#3-set-up-the-github-environment-).
