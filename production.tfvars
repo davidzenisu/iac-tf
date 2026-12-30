@@ -81,9 +81,7 @@ fullstack_apps = {
     android = {
       app_id = "com.luvdav.godspet"
       google_play = {
-        play_app_id         = "com.luvdav.godspet"
         github_environments = ["pr", "main", "release"]
-        admin               = true
       }
     }
   }

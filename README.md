@@ -62,11 +62,7 @@ A sixth setting, `android`, is off by default. Set it to an object with the app'
 
 With `auth`, `android` also creates a native Auth0 client for the app and stores its client id in the Key Vault as `auth0-android-client-id`. The app signs in through `https://<login domain>/android/<app_id>/callback`, which Android only hands to an app signed with a key listed in `sha256_cert_fingerprints`; Auth0 publishes the list on the login domain as `/.well-known/assetlinks.json`. The test key only exists after the first apply: read its fingerprint from a test APK (`apksigner verify --print-certs <apk>`, written as uppercase pairs with colons) and add it then. A Play Store release needs its own key's fingerprint added, and a replaced test key its new one. The app's API then allows refresh tokens, so players stay signed in for up to a year, or until they stay away for 30 days.
 
-Setting `google_play` in `android` lets the app's GitHub Actions publish it on Google Play. It creates a Google service account that jobs may impersonate without a stored key (Workload Identity Federation) and invites it to the Play Console. `google_play = {}` is enough to start; its settings are:
-
-- `play_app_id` gives the service account access to the app. An app has to be created in the Play Console by hand, and access to one that doesn't exist fails the whole apply, so leave it out until then. It's what Google Play calls the app: until it's first published, the number in its Play Console URL (`.../app/<number>/...`, needs the `googleplay` provider 0.7.2 or later), afterwards its package name.
-- `github_environments` are the repository's GitHub environments whose jobs may impersonate the service account, by default only `release`.
-- `admin` gives it full control of the app, including who else has access, instead of only what releases need.
+Setting `google_play` in `android` lets the app's GitHub Actions publish it on Google Play. It creates a Google service account with full control of the app, which jobs may impersonate without a stored key (Workload Identity Federation), and invites it to the Play Console. `github_environments` are the repository's GitHub environments whose jobs may do that. The app has to be created in the Play Console first: access to one that doesn't exist fails the whole apply.
 
 An app that's only on Android turns the five switches off. It then gets no Azure resources, and no key for test builds.
 
