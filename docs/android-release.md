@@ -107,17 +107,14 @@ in the browser too.
 
 ### 6. Give the workflow access and let the app sign in
 
-In this repository:
+In this repository's `production.tfvars`, in the `android` settings of
+`drawing-duel`:
 
-1. Update the Google Play provider to 0.7.2 or later, which knows both names of
-   an app (number and package name):
-   `terraform init -upgrade`, then commit `.terraform.lock.hcl`.
-2. In `production.tfvars`, in the `android` settings of `drawing-duel`:
-   - add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
-     workflow access to the app,
-   - add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
-     to** the test key's. Without it, signing in never returns to the app
-     installed from Google Play.
+- add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
+  workflow access to the app,
+- add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
+  to** the test key's. Without it, signing in never returns to the app
+  installed from Google Play.
 
 Once applied, run the workflow with **check access**. New access can take a
 while to work; if it's refused, try again later.
