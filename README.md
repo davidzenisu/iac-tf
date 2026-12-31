@@ -83,7 +83,7 @@ Setting `google_play` in `android` lets the app's GitHub Actions publish it on G
   - How to sign in to Google, as `google-workload-identity-provider` and `google-service-account`.
   - An identity (`id-<project>-release`) that may read these and the settings the app is built with. Only jobs of the GitHub environment `release` may use it.
 
-The whole process, with every manual step, is described in [docs/android-release.md](./docs/android-release.md). Google's app signing key needs its fingerprint in `sha256_cert_fingerprints` too, next to the test key's.
+The whole process, with every manual step, is described in [docs/android-release.md](./docs/android-release.md). Google signs an app with several keys, a post-quantum one included; each needs its fingerprint in `sha256_cert_fingerprints`, next to the test key's.
 
 An app that's only on Android turns the five switches off. It then gets no Azure resources, and no key for test builds, unless it sets `upload_key`.
 
