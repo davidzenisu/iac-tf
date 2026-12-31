@@ -127,14 +127,16 @@ staying signed in after a restart, drawing, sound, and sharing a drawing.
 
 ### 8. Fill in the store page and the declarations 👤
 
-Upload the texts and the icon with **store listing**. They're in
-`frontend/android/fastlane/metadata/android/en-US/`. What's still missing there:
+Check the texts, then upload them and the pictures with **store listing**.
+They're in `frontend/android/fastlane/metadata/android/en-US/`: title,
+descriptions, icon, feature graphic and eight phone screenshots. Tablet
+screenshots are optional and not there yet.
 
-| File | Needs |
-| --- | --- |
-| `images/featureGraphic.png` | 1024 × 500, no transparency |
-| `images/phoneScreenshots/1.png`, `2.png`… | At least 2, better 4 or more: portrait 1080 × 1920, no transparency |
-| `images/sevenInchScreenshots/`, `images/tenInchScreenshots/` | Optional, for tablets |
+The feature graphic and the screenshots are taken from the mockup. After a
+change that shows on them, take them again (see "Android" in the
+[frontend's README](https://github.com/davidzenisu/game-drawing-duel/blob/main/frontend/README.md#android)),
+merge them, and run **store listing** again. What it uploads replaces what was
+made in the Play Console, so change it in `game-drawing-duel`.
 
 Then **Policy** → **App content**. Answers that fit the app as it is now; check
 them against the app before sending:
@@ -144,7 +146,7 @@ them against the app before sending:
 | Privacy policy | The public page (see "What has to be ready") |
 | Ads | No |
 | App access | Everything needs a sign-in: give Google an account that works without a second factor, and a server to look at (a server only starts with 5 players) |
-| Content rating | A game in which users interact and share content they make (drawings, messages). No real money, no gambling. The summons are random but only cost what's earned by playing |
+| Content rating | A game in which users interact and share content they make (drawings, messages). No real money, no gambling. The summons are random but only cost what's earned by playing. Players accept the [terms of use](https://drawing.zeni-su.com/terms), and can report content and block players |
 | Target audience | 16 and older: only the age groups 16–17 and 18 and over. That keeps the Families policy out |
 | Data safety | See below |
 | Government, finance, health, news | No |
@@ -160,9 +162,6 @@ ads. Collected, for the app to work and for accounts:
 | App interactions | The game itself: fights, votes, summons, trades |
 
 Deleting the account needs a way in the app and a web address ([#55](https://github.com/davidzenisu/game-drawing-duel/issues/55)).
-
-Images uploaded with **store listing** replace those made in the Play Console:
-change them in `game-drawing-duel`.
 
 ### 9. Closed test, then everyone 👤
 
@@ -180,12 +179,12 @@ change them in `game-drawing-duel`.
 
 - [ ] A public **privacy policy**, linked in the Play Console and in the app.
       Draft: [privacy-policy-draft.md](https://github.com/davidzenisu/game-drawing-duel/blob/main/docs/privacy-policy-draft.md) ([#426](https://github.com/davidzenisu/game-drawing-duel/issues/426)).
-- [ ] **Deleting your account**, in the app and from a web page ([#55](https://github.com/davidzenisu/game-drawing-duel/issues/55)).
-- [ ] **Reporting content and blocking players**, and accepting terms of use
+- [x] **Deleting your account**, in the app and from a web page ([#55](https://github.com/davidzenisu/game-drawing-duel/issues/55)).
+- [x] **Reporting content and blocking players**, and accepting terms of use
       before drawing: Google asks for them in apps with content made by users
       ([#707](https://github.com/davidzenisu/game-drawing-duel/issues/707)).
-- [ ] The **sponsor banner** is gone from the title screen ([#711](https://github.com/davidzenisu/game-drawing-duel/issues/711)).
-- [ ] **Old versions**: the web app is always the latest, an installed app isn't.
+- [x] The **sponsor banner** is gone from the title screen ([#711](https://github.com/davidzenisu/game-drawing-duel/issues/711)).
+- [x] **Old versions**: the web app is always the latest, an installed app isn't.
       The API has to keep working for old versions, or tell them to update ([#708](https://github.com/davidzenisu/game-drawing-duel/issues/708)).
 - [ ] The Android app doesn't sell anything or link to the web shop ([#424](https://github.com/davidzenisu/game-drawing-duel/issues/424)).
 
