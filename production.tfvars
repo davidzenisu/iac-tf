@@ -110,7 +110,7 @@ fullstack_apps = {
         # The test key's (android-test-keystore)
         "48:9F:4D:CB:DC:54:22:69:C8:8D:CA:02:3A:61:8F:8D:98:CB:87:90:3A:D9:16:CA:50:AD:6B:CB:74:BF:0B:3F",
         # Google's app signing keys' (Play App Signing), for the app from Google Play:
-        # Android 16 and earlier. The Play Console doesn't show it (see docs/android-release.md)
+        # Android 16 and earlier. Only in the Play Console's download of all fingerprints
         "4E:6D:F3:CC:66:62:F3:D8:43:9C:C2:22:8B:49:D5:EA:A0:BC:01:13:3F:2A:AE:DA:4D:CF:3D:29:AA:0B:D6:15",
         # Android 17 and later, classical
         "42:1D:E4:68:C7:CF:8E:0C:2F:AF:3B:AF:FA:6E:EF:EE:60:FC:51:08:8A:4E:CE:79:DE:4F:AE:45:CF:96:FE:FD",
