@@ -67,7 +67,7 @@ An app's secrets are all in one Key Vault, and each identity can only read the o
 | `id-<project>-release` | The GitHub environment `release` | The Android upload key, and what a release is built with |
 | `id-<project>-function` | The running backend | The secrets its app settings refer to |
 
-A workflow that needs another secret needs an entry there first. Don't give any of them a role on the whole Key Vault: it would include every secret, the upload key too. For now, two older ways in are still there, until their replacements work: the backend's role on the whole vault, and pull requests signing in as `id-<project>-github`.
+A workflow that needs another secret needs an entry there first. Don't give any of them a role on the whole Key Vault: it would include every secret, the upload key too. Older, wider access that still has to go is tracked in [#81](https://github.com/davidzenisu/iac-tf/issues/81).
 
 A sixth setting, `android`, is off by default. Set it to an object with the app's `app_id` to turn it on. It creates the key that signs the app's Android **test** builds and stores it in the app's Key Vault as `android-test-keystore`: a base64-encoded PKCS12 keystore with the alias `test` and the password `android` (not a secret: the Key Vault is what protects the key). The key is generated in an ephemeral resource and written through a write-only argument, so it's in neither the state nor the plan. It's written once; later applies leave it alone. Raising `value_wo_version` in `modules/fullstack/android.tf` replaces it, and then installed test builds have to be uninstalled before the next one. It isn't meant for Play Store releases, which have a key of their own (see `google_play` below).
 
@@ -83,7 +83,7 @@ Setting `google_play` in `android` lets the app's GitHub Actions publish it on G
   - How to sign in to Google, as `google-workload-identity-provider` and `google-service-account`.
   - An identity (`id-<project>-release`) that may read these and the settings the app is built with. Only jobs of the GitHub environment `release` may use it.
 
-The whole process, with every manual step, is described for Drawing Duel in [docs/android-release.md](./docs/android-release.md). Google's app signing key needs its fingerprint in `sha256_cert_fingerprints` too, next to the test key's.
+The whole process, with every manual step, is described in [docs/android-release.md](./docs/android-release.md). Google's app signing key needs its fingerprint in `sha256_cert_fingerprints` too, next to the test key's.
 
 An app that's only on Android turns the five switches off. It then gets no Azure resources, and no key for test builds, unless it sets `upload_key`.
 
@@ -119,7 +119,7 @@ auth0_branding = {
 
 Additional API permissions can be defined per app through `auth0_permissions`, a map from permission name to an object with an optional `description`. They are created on the app's API but not assigned to any role.
 
-With `auth0_delete_users = true`, the backend can delete Auth0 users, so players can delete their account. It gets a machine-to-machine client with only `delete:users`, through the app settings `AUTH0_MANAGEMENT_DOMAIN`, `AUTH0_MANAGEMENT_CLIENT_ID` and `AUTH0_MANAGEMENT_CLIENT_SECRET`. Auth0 can't limit it to the app's own users: it may delete any user of the tenant.
+With `auth0_delete_users = true`, the backend can delete Auth0 users, so users can delete their account. It gets a machine-to-machine client with only `delete:users`, through the app settings `AUTH0_MANAGEMENT_DOMAIN`, `AUTH0_MANAGEMENT_CLIENT_ID` and `AUTH0_MANAGEMENT_CLIENT_SECRET`. Auth0 can't limit it to the app's own users: it may delete any user of the tenant.
 
 For example:
 
@@ -145,7 +145,7 @@ Set the provider credentials through `SUPABASE_ACCESS_TOKEN`, `AUTH0_DOMAIN`, `A
 
 ### Connecting an app's repository
 
-An app's workflows need a few values in the settings of the app's own repository (**Settings** → **Secrets and variables** → **Actions**). Terraform doesn't write them yet, so add them by hand once the app's resources exist:
+An app's workflows need a few values in the settings of the app's own repository (**Settings** → **Secrets and variables** → **Actions**). Terraform doesn't write them, so add them by hand once the app's resources exist:
 
 | Name | Kind | Value | Needed for |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ An app's workflows need a few values in the settings of the app's own repository
 
 This repository has secrets with some of the same names, created by `.bootstrap`. `AZURE_CLIENT_ID` and `AZURE_KEY_VAULT_NAME` have **other values** there: never copy them to an app. None of the values is a password, as the workflows sign in with federated credentials.
 
-With the Azure CLI and the GitHub CLI signed in, for Drawing Duel:
+With the Azure CLI and the GitHub CLI signed in (the values are Drawing Duel's, as an example):
 
 ```sh
 repo=davidzenisu/game-drawing-duel
