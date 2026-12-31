@@ -115,6 +115,7 @@ fullstack_apps = {
     }
     supabase_organization_id   = "htvllqfeppqjdwgdbkuj" #Slug only
     database_password_rotation = "2026-12-28"
+    auth0_delete_users         = true # Players can delete their account
     auth0_permissions = {
       "edit:content"   = { description = "Access the prompt and title pregenerated contents" }
       "manage:servers" = { description = "Manage servers" }

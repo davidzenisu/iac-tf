@@ -119,6 +119,8 @@ auth0_branding = {
 
 Additional API permissions can be defined per app through `auth0_permissions`, a map from permission name to an object with an optional `description`. They are created on the app's API but not assigned to any role.
 
+With `auth0_delete_users = true`, the backend can delete Auth0 users, so players can delete their account. It gets a machine-to-machine client with only `delete:users`, through the app settings `AUTH0_MANAGEMENT_DOMAIN`, `AUTH0_MANAGEMENT_CLIENT_ID` and `AUTH0_MANAGEMENT_CLIENT_SECRET`. Auth0 can't limit it to the app's own users: it may delete any user of the tenant.
+
 For example:
 
 ```hcl
