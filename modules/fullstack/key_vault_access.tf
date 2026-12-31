@@ -65,11 +65,12 @@ resource "azurerm_role_assignment" "android_release_secrets" {
 resource "azurerm_role_assignment" "function_secrets" {
   for_each = {
     for name, secrets in {
-      "database-password"      = azurerm_key_vault_secret.supabase_db_password
-      "database-url"           = azurerm_key_vault_secret.database_url
-      "function-app-client-id" = azurerm_key_vault_secret.function_app_client_id
-      "storage-account-name"   = azurerm_key_vault_secret.storage_account_name
-      "storage-container-name" = azurerm_key_vault_secret.storage_container_name
+      "auth0-management-client-secret" = azurerm_key_vault_secret.auth0_management_client_secret
+      "database-password"              = azurerm_key_vault_secret.supabase_db_password
+      "database-url"                   = azurerm_key_vault_secret.database_url
+      "function-app-client-id"         = azurerm_key_vault_secret.function_app_client_id
+      "storage-account-name"           = azurerm_key_vault_secret.storage_account_name
+      "storage-container-name"         = azurerm_key_vault_secret.storage_container_name
     } : name => secrets[0].resource_versionless_id if var.fullstack_app.backend && length(secrets) > 0
   }
 
