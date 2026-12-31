@@ -124,8 +124,11 @@ in the browser too.
 4. Note the number in the page's address, `…/app/<number>/…`: that's what Google
    calls the app until it's first published.
 5. Open the app signing page (in the release's app integrity settings; the menu
-   has moved a few times) and copy the **SHA-256** fingerprint of the **app
-   signing key certificate**. Not the upload key's.
+   has moved a few times) and copy the **SHA-256** fingerprint of **every app
+   signing key**. Google signs new apps with
+   [up to three](https://support.google.com/googleplay/android-developer/answer/9842756):
+   a classical and a **post-quantum** one for Android 17 and later, and a
+   classical one for older versions. Not the upload key's.
 
 ### 6. Give the workflow access and let the app sign in
 
@@ -133,14 +136,17 @@ In this repository's `production.tfvars`, in the app's `android` settings:
 
 - add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
   workflow access to the app,
-- add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
-  to** the test key's. Without it, signing in never returns to the app
-  installed from Google Play.
+- add the fingerprints of all the app signing keys to
+  `sha256_cert_fingerprints`, **next to** the test key's. Without the one a phone
+  goes by, signing in never returns to the app installed from Google Play.
 
 Once applied, run the workflow with **check access**. New access can take a
 while to work; if it's refused, try again later.
 
 ### 7. Try it from Google Play
+
+Wait about an hour after the fingerprints were applied: Google keeps the old list
+that long, and a phone checks it when the app is installed.
 
 Uninstall any test build first: it's signed with another key, so Android won't
 replace it. Install through the internal test's link, then check signing in,
@@ -246,8 +252,11 @@ workflow's run number, and the release notes are the latest version's in
 
   This needs the role Key Vault Secrets User on that secret or the Key Vault. Users notice
   nothing: the app signing key stays the same.
-- **Signing in opens the browser and stays there**: the app signing key's
-  fingerprint is missing in Auth0 (step 6).
+- **Signing in stays in the browser, or ends on a "Not found" page**: the phone
+  hasn't verified the link back to the app. The fingerprint of one of the app
+  signing keys is missing (step 6), often the post-quantum one, or the app was
+  installed too soon after it was added: reinstall it. The app's **Supported web
+  addresses** in Android's settings show no switch once the link is verified.
 - **"Package not found"**: no bundle was uploaded by hand yet (step 5), or
   `play_app_id` isn't set (step 6) or doesn't match any more (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running
