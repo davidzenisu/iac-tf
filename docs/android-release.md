@@ -186,7 +186,9 @@ Deleting the account needs a way in the app and a web address ([#55](https://git
 - [x] The **sponsor banner** is gone from the title screen ([#711](https://github.com/davidzenisu/game-drawing-duel/issues/711)).
 - [x] **Old versions**: the web app is always the latest, an installed app isn't.
       The API has to keep working for old versions, or tell them to update ([#708](https://github.com/davidzenisu/game-drawing-duel/issues/708)).
-- [ ] The Android app doesn't sell anything or link to the web shop ([#424](https://github.com/davidzenisu/game-drawing-duel/issues/424)).
+- [x] The Android app doesn't **sell anything**: there's no shop yet. Once there is
+      one, it stays out of the Android app, and so do links to it, also on pages
+      the app opens, like the terms of use ([#424](https://github.com/davidzenisu/game-drawing-duel/issues/424)).
 
 ## Everyday releases
 
