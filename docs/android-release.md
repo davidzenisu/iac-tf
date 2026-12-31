@@ -134,8 +134,8 @@ In this repository's `production.tfvars`, in the app's `android` settings:
 - add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
   workflow access to the app,
 - add the app signing key's fingerprint to `sha256_cert_fingerprints`, **next
-  to** the test key's. Only an app that signs in through an `https` link needs
-  it.
+  to** the test key's. Without it, signing in never returns to the app
+  installed from Google Play.
 
 Once applied, run the workflow with **check access**. New access can take a
 while to work; if it's refused, try again later.
@@ -246,10 +246,8 @@ workflow's run number, and the release notes are the latest version's in
 
   This needs the role Key Vault Secrets User on that secret or the Key Vault. Users notice
   nothing: the app signing key stays the same.
-- **Signing in ends on a "Not found" page in the browser**: the app uses an
-  `https` link, and the phone hasn't verified it. That can fail even with the
-  right fingerprint (step 6), so use the app's own scheme
-  ([README](../README.md#fullstack-applications)).
+- **Signing in opens the browser and stays there**: the app signing key's
+  fingerprint is missing in Auth0 (step 6).
 - **"Package not found"**: no bundle was uploaded by hand yet (step 5), or
   `play_app_id` isn't set (step 6) or doesn't match any more (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running

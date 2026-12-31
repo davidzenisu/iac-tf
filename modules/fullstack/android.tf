@@ -37,13 +37,8 @@ resource "azurerm_key_vault_secret" "android_test_keystore" {
 locals {
   android_sign_in = var.fullstack_app.android != null && var.fullstack_app.auth
 
-  # Where Auth0's Android SDK returns to after signing in and out: a link with the app's own scheme
-  # (its app id), or an https one (Android App Links). Phones have to verify the latter first, which
-  # can fail, also for Google's reviewers.
-  android_callbacks = local.android_sign_in ? [
-    for scheme in [var.fullstack_app.android.app_id, "https"] :
-    "${scheme}://${var.auth0_domain}/android/${var.fullstack_app.android.app_id}/callback"
-  ] : []
+  # Where Auth0's Android SDK returns to after signing in and out
+  android_callback = local.android_sign_in ? "https://${var.auth0_domain}/android/${var.fullstack_app.android.app_id}/callback" : null
 }
 
 resource "auth0_client" "android" {
@@ -57,11 +52,11 @@ resource "auth0_client" "android" {
   # Auth0 requires it for rotating refresh tokens
   oidc_conformant = true
 
-  callbacks           = local.android_callbacks
-  allowed_logout_urls = local.android_callbacks
+  callbacks           = [local.android_callback]
+  allowed_logout_urls = [local.android_callback]
 
   # Auth0 publishes these as the login domain's assetlinks.json (Android App Links): only an app
-  # signed with one of the keys gets the https callback, without Android asking which app to open.
+  # signed with one of the keys gets the callback, without Android asking which app to open.
   mobile {
     android {
       app_package_name         = var.fullstack_app.android.app_id
