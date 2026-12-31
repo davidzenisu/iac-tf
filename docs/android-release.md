@@ -124,11 +124,17 @@ in the browser too.
 4. Note the number in the page's address, `…/app/<number>/…`: that's what Google
    calls the app until it's first published.
 5. Open the app signing page (in the release's app integrity settings; the menu
-   has moved a few times) and copy the **SHA-256** fingerprint of **every app
-   signing key**. Google signs new apps with
-   [up to three](https://support.google.com/googleplay/android-developer/answer/9842756):
-   a classical and a **post-quantum** one for Android 17 and later, and a
-   classical one for older versions. Not the upload key's.
+   has moved a few times) and **download or copy all fingerprints**. Take the
+   **SHA-256** of every app signing key, not the upload key's. A new app has
+   [three](https://support.google.com/googleplay/android-developer/answer/9842756):
+   a classical and a post-quantum one for Android 17 and later, and another
+   classical one for older versions. The page itself doesn't list the last one,
+   only the download does.
+
+   To check them against the app: **App bundle explorer** → the version →
+   **Downloads** → **Archived APK** (small, and signed with the same keys), then
+   `apksigner verify --print-certs <file>.apk`, from the Android SDK's build tools
+   37 or later. They're the **V3.0** and both **V3.2** signers' SHA-256 digests.
 
 ### 6. Give the workflow access and let the app sign in
 
@@ -254,9 +260,10 @@ workflow's run number, and the release notes are the latest version's in
   nothing: the app signing key stays the same.
 - **Signing in stays in the browser, or ends on a "Not found" page**: the phone
   hasn't verified the link back to the app. The fingerprint of one of the app
-  signing keys is missing (step 6), often the post-quantum one, or the app was
-  installed too soon after it was added: reinstall it. The app's **Supported web
-  addresses** in Android's settings show no switch once the link is verified.
+  signing keys is missing (step 5), often the one for older Android versions, or
+  the app was installed too soon after it was added: reinstall it. The app's
+  **Supported web addresses** in Android's settings show no switch once the link
+  is verified.
 - **"Package not found"**: no bundle was uploaded by hand yet (step 5), or
   `play_app_id` isn't set (step 6) or doesn't match any more (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running
