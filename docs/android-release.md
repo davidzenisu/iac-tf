@@ -394,8 +394,11 @@ there, and finds none.
    often the category and contact details (step 8). The draft is kept: fix it, then
    **Manage track** → **Edit release** → **Next**.
 5. **Save**, or **Start rollout to closed testing**, whichever is shown.
-6. **Publishing overview**: if the changes are waiting there, **Send for review**.
-   The first review can take several days.
+6. **Publishing overview** lists everything that waits for the review: the release,
+   its countries, the store listing and the declarations. They belong together, so
+   send them all, with **Submit … changes for review**. Google runs quick checks
+   first, for up to about 15 minutes, and sends the changes once they pass. The
+   first review can take several days.
 
 Later versions go there with **promote to closed testing**.
 
