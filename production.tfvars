@@ -102,8 +102,7 @@ fullstack_apps = {
     android = {
       app_id = "com.luvdav.drawing"
       google_play = {
-        # The app's number until it's first published, then "com.luvdav.drawing" (see docs/android-release.md)
-        play_app_id = "4972846600895317704"
+        play_app_id = "com.luvdav.drawing"
         upload_key  = true
       }
       sha256_cert_fingerprints = [
