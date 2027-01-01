@@ -397,28 +397,89 @@ there, and finds none.
 6. **Publishing overview** lists everything that waits for the review: the release,
    its countries, the store listing and the declarations. They belong together, so
    send them all, with **Submit … changes for review**. Google runs quick checks
-   first, for up to about 15 minutes, and sends the changes once they pass. The
-   first review can take several days.
+   first, for up to about 15 minutes, and sends the changes once they pass.
 
 Later versions go there with **promote to closed testing**.
 
+#### Follow the review
+
+**Publishing overview** shows where the changes are:
+
+| What it shows | What it means |
+| --- | --- |
+| **Changes in review** | Google is still looking at them |
+| Still not sent for review | Send them with the button, or fix what the quick checks found |
+| Approved and ready to publish | **Managed publishing** is on: publish them with the button there |
+| Nothing waiting | They're through and published |
+
+**Submission activity** lists what was sent, with its status. Google also sends an
+email, and explains a rejection under **Monitor and improve** → **Policy and
+programs** → **Policy status**. Fix what it says and send the changes again.
+
+Plan for several days; Drawing Duel's first review took less than six hours. Until
+it's through, leave the reviewers' account and its data alone. For Drawing Duel,
+that includes not running `POST /manage/servers/cleanup`, which deletes test
+sessions.
+
+"Published" means for that track: after the closed test's review, only the testers
+get the app, and its public page stays empty.
+
+#### Switch to the package name
+
+After the first review, Google goes by the app's package name instead of its
+number. In `production.tfvars`, change `play_app_id` to `"<app id>"`.
+
+The plan replaces the workflow's access to the app (`googleplay_app_iam`) and
+nothing else. So merge it while no **Android release** run is going, and run
+**check access** once it's applied. If it's refused, try again a few hours later.
+
+#### Test it with others
+
+1. **Closed testing** → **Manage track** → **Testers** has the link to join, usually
+   `https://play.google.com/apps/testing/<app id>`. It can take a few hours until
+   the store has the app.
+2. Join with an account from the list, check the store page's texts and pictures,
+   install the app and sign in.
+3. Send the link to the testers. They open it with the Google account that's on
+   the list, join, and install the app. Builds that aren't from Google Play have to
+   be uninstalled first.
+4. Have them try what differs between phones: every way to sign in, staying signed
+   in after closing the app, and for Drawing Duel drawing, a fight with sound, and
+   sharing a drawing.
+
+How long is up to you, unless the developer account needs the 12 testers for 14
+days (step 1). Don't leave the closed test out: the workflow takes the production
+build from there, and it's the last check before strangers get the app.
+
 #### Release to everyone
 
-1. Let a few testers use it for some days. Unless the developer account needs
-   the 12 testers (step 1), this is optional, but it's the last check before
-   strangers get the app.
-2. Choose the production countries, separately from the closed test's. Starting
-   with few is fine, more can be added at any time. Think of the privacy laws the
-   app is made for, and of countries with rules of their own for games or for
-   children's data.
-3. Run **promote to production** with a rollout of 0.2, watch **Android vitals**,
-   and raise it with **change production rollout**.
-4. Once published, change `play_app_id` in `production.tfvars` to
-   `"<app id>"`: Google now goes by the package name.
+1. **Test and release** → **Production** → **Countries/regions** → **Add
+   countries/regions**. They're separate from the closed test's. Think of the
+   privacy laws the app is made for, of countries with rules of their own for games
+   or children's data, and of how far away the servers are. Drawing Duel starts
+   with the EU, Iceland, Liechtenstein, Norway and Switzerland.
+
+   More can be added at any time. In one that's removed, those who have the app
+   keep it.
+2. Run **promote to production** with a rollout of **1**, not the preset 0.2. Google
+   has no [staged rollout](https://support.google.com/googleplay/android-developer/answer/6346149)
+   for an app's first release, and refuses it with "The first release on a track
+   cannot be staged". So it goes to everyone in the chosen countries: for a careful
+   start, choose fewer of them.
+3. Check **Publishing overview**, as for the closed test: Google reviews this
+   release too. Once it's approved, the app is public, at
+   `https://play.google.com/store/apps/details?id=<app id>`. The search can take a
+   few hours longer to find it.
+4. Watch **Android vitals** for crashes in the first days. A released version can't
+   be taken back, only replaced with a newer one.
 
 ## What the app needs before it's published
 
 - A public **privacy policy**, linked in the Play Console and in the app.
+- If it's made for users in the EU: a **data processing agreement** with every
+  service that handles their data. With some it's part of their terms, others want
+  it signed: Auth0's is
+  [Okta's](https://www.okta.com/legal/trustandcompliance/), signed by them already.
 - If it has accounts: **deleting your account**, in the app and from a web page.
 - If users share what they make: **terms of use** they accept first, **reporting**
   content and users, and **blocking** users.
@@ -444,7 +505,9 @@ Run **Android release** on `main` and approve it:
 | check access | Only checks that Google lets the workflow in |
 
 Until the app is first published, promoting fails with "Only releases with status
-draft may be created on draft app": create that release by hand (step 9).
+draft may be created on draft app": create that release by hand (step 9). The first
+release to production needs a rollout of 1. For updates, start with 0.2, watch
+**Android vitals**, and raise it with **change production rollout**.
 
 In Drawing Duel's workflow, the version name comes from `frontend/pubspec.yaml`, the build number is the
 workflow's run number, and the release notes are the latest version's in
@@ -480,6 +543,8 @@ workflow's run number, and the release notes are the latest version's in
   language isn't the one of the texts (step 8).
 - **"Your app cannot be published yet"**: a task on the app's dashboard is still
   open (step 9).
+- **"The first release on a track cannot be staged"**: run **promote to
+  production** with a rollout of 1 (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running
   an old one.
 

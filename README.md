@@ -75,7 +75,7 @@ With `auth`, `android` also creates a native Auth0 client for the app and stores
 
 Setting `google_play` in `android` lets the app's GitHub Actions publish it on Google Play. It creates a Google service account that jobs may impersonate without a stored key (Workload Identity Federation) and invites it to the Play Console. `google_play = {}` is enough to start; its settings are:
 
-- `play_app_id` gives the service account access to the app. An app has to be created in the Play Console by hand, and access to one that doesn't exist fails the whole apply, so leave it out until then. It's what Google Play calls the app: until it's first published, the number in its Play Console URL (`.../app/<number>/...`, needs the `googleplay` provider 0.7.2 or later), afterwards its package name.
+- `play_app_id` gives the service account access to the app. An app has to be created in the Play Console by hand, and access to one that doesn't exist fails the whole apply, so leave it out until then. It's what Google Play calls the app: until it's first published (the closed test counts), the number in its Play Console URL (`.../app/<number>/...`, needs the `googleplay` provider 0.7.2 or later), afterwards its package name.
 - `github_environments` are the repository's GitHub environments whose jobs may impersonate the service account, by default only `release`.
 - `admin` gives it full control of the app, including who else has access, instead of only what releases need.
 - `upload_key` adds what else the release workflow needs:
