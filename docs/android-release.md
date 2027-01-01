@@ -116,8 +116,9 @@ Google has no API for creating an app, and its first bundle has to be uploaded
 in the browser too.
 
 1. [Play Console](https://play.google.com/console) → **Create app**: its name,
-   default language, app or game, and free or paid. A free app can't become a
-   paid one later.
+   default language, app or game, and free or paid. Take the language of the store
+   texts' folder, **English (United States) – en-US** for `en-US/`, not English
+   (United Kingdom). A free app can't become a paid one later.
 2. **Test and release** → **Testing** → **Internal testing** → **Create new
    release**. For signing, keep the **Google-generated key**.
 3. Upload the `.aab`, save, and add yourself to a list of testers.
@@ -161,6 +162,19 @@ staying signed in after a restart, and whatever behaves differently on a phone
 
 ### 8. Fill in the store page and the declarations 👤
 
+Everything here is inside the app in the
+[Play Console](https://play.google.com/console), not in the overview of all apps.
+On a phone, the menu is behind the ☰ at the top left. Google moves and renames
+menus now and then: the app's **Dashboard** lists the same tasks under **Set up
+your app**, each with a link, and shows which ones are still open.
+
+The answers have to fit the app as it is, and change with it. Keep them in an
+issue in the app's repository (for Drawing Duel:
+[game-drawing-duel#706](https://github.com/davidzenisu/game-drawing-duel/issues/706)).
+Its answers are only the example here: check each one for your own app.
+
+#### Upload the store listing
+
 The store page's texts and images are files in the app's repository, in
 `frontend/android/fastlane/metadata/android/en-US/`:
 
@@ -172,36 +186,230 @@ The store page's texts and images are files in the app's repository, in
 | `images/phoneScreenshots/` | 2 to 8, better 4 or more: portrait 1080 × 1920, no transparency. Shown in the order of their names |
 | `images/sevenInchScreenshots/`, `images/tenInchScreenshots/` | Optional, for tablets |
 
-Check them, then upload them with **store listing**. It replaces what was made in
-the Play Console, so make later changes in the files too. Drawing Duel takes its
-pictures with a test, which can take them again after the app's look changes: see
-"Android" in its
+Check them, then run the workflow with **store listing**. It replaces what was
+made in the Play Console, so make later changes in the files too. Drawing Duel
+takes its pictures with a test, which can take them again after the app's look
+changes: see "Android" in its
 [frontend's README](https://github.com/davidzenisu/game-drawing-duel/blob/main/frontend/README.md#android).
 
-Then **Policy** → **App content**. The answers have to fit the app as it is, and
-change with it; keep them in an issue in the app's repository (for Drawing Duel:
-[game-drawing-duel#706](https://github.com/davidzenisu/game-drawing-duel/issues/706)).
+#### Check the store listing and its language
 
-| Declaration | What to think of |
-| --- | --- |
-| Privacy policy | A public web page, not a PDF |
-| Ads | Ads for others, and banners of sponsors too |
-| App access | If it needs a sign-in: an account for Google's reviewers that works without a second factor, with something to see in it |
-| Content rating | Content made by users, contact between them, random items, and anything that costs real money |
-| Target audience | With age groups under 13, the Families policy applies |
-| Data safety | Everything the app and its services collect, and why: the sign-in (name, email address, user id), what users make and write, what they do in the app. Also whether it's encrypted on its way, and how to have it deleted |
-| Government, finance, health, news | Usually no |
+1. **Grow users** → **Store presence** → **Store listings**. If there's only
+   **Create default store listing**, tap it: nothing is saved yet.
+2. Look at the language at the top. The default has to be the language of the
+   files' folder, **English (United States) – en-US** for `en-US/`. With another
+   one, the page looks empty, as the files only count as a translation.
+3. To change it: **Manage translations** → **Change default language** →
+   **English (United States) – en-US**. Don't fill in the empty language by hand.
+4. If it then says **Some languages have errors**, the old default is still there
+   as an empty translation: **Manage translations** → **Select languages**, untick
+   it, keep `en-US`, and **Apply**.
+5. Check that the name, both descriptions, the icon, the feature graphic and the
+   screenshots are there. Then **Next**, look at the review page, and **Save**.
+
+**Import translations with AI** can be dismissed.
+
+#### Category and contact details
+
+**Grow users** → **Store presence** → **Store settings**. Without them, the app
+can't be published. Save each section separately.
+
+| Field | What to enter | Drawing Duel |
+| --- | --- | --- |
+| App or game, category | What fits best | Game, Casual |
+| Tags | Optional: only ones that really fit | |
+| Email address | Required, and **public** on the store page | `office@zeni-su.com` |
+| Phone number | Optional, and public: can stay empty | Empty |
+| Website | Optional, and public | `https://drawing.zeni-su.com` |
+
+#### Declarations: the quick ones
+
+**Monitor and improve** → **Policy and programs** → **App content**. The tab
+**Needs attention** lists what's missing. Open each with **Start**, and save it.
+
+| Declaration | What to select | Drawing Duel |
+| --- | --- | --- |
+| Privacy policy | The address of a public web page, not a PDF | `https://drawing.zeni-su.com/privacy` |
+| Ads | Yes with ads for others, banners of sponsors included | No |
+| Advertising ID | Yes only if the app or one of its libraries uses it: it then has the permission `com.google.android.gms.permission.AD_ID` | No |
+| Government apps | Yes only for apps made for a government | No |
+| Financial features | The ones it has, or that it has none | None |
+| Health | The ones it has, or that it has none | None |
+| News | Yes only for news apps | No |
+
+#### Declarations: app access
+
+May also be called **Sign-in details**. Do it before the target audience, which
+can't be saved without it. Google's reviewers need to see the whole app:
+
+1. If everything works without signing in, say so, and go on with the next
+   declaration.
+2. Otherwise create an account for the reviewers, in a private browser window:
+   with email address and password, not with Google or another provider, and
+   without a second factor. Use an address you can read, in case it has to be
+   confirmed. Sign out and in again to check that nothing else is asked for.
+3. Select that **all or some functionality is restricted**, and add instructions:
+   a name (such as `Test account`), the email address and the password.
+4. Under other instructions, say where to find what needs more than signing in.
+   For Drawing Duel:
+
+   ```
+   Sign in with the email address and password. No one-time code is needed.
+   The game is played with a group of at least 5 players, so this account is already part of a running game. Open it from the start screen.
+   ```
+
+5. Make that true **before anything goes to review**: give the account something
+   to see and to do. Drawing Duel uses a test session for it, which an admin
+   creates with `POST /servers` and `"is_test": true` in the
+   [API's docs](https://api.drawing.zeni-su.com/docs), and which two accounts can
+   play. Check it once in the Android app.
+
+Keep the account, its password and its data as they are, for later reviews too.
+Never write the password into an issue or a repository.
+
+#### Declarations: target audience
+
+1. Tick the age groups the app is for. With one under 13, the
+   [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335)
+   applies. Drawing Duel: only **16–17** and **18 and over**.
+2. If it asks whether the store page could unintentionally appeal to children,
+   look at the pictures and texts first. Drawing Duel: **No**.
+
+#### Declarations: content rating
+
+1. **Start questionnaire**, enter an email address (the rating authorities may
+   write to it), choose the category, and accept the terms.
+2. Answer for what the app **itself** contains. What users make is covered by the
+   questions on users sharing content. Which questions come depends on the
+   earlier answers.
+
+   | Question | What to think of | Drawing Duel |
+   | --- | --- | --- |
+   | Violence | Also fights between drawn characters | Yes |
+   | – its setting | | Fantastical |
+   | – pixelated or childlike style | Childlike means likely to appeal to younger children | No |
+   | – reactions to it | How those who are hit react | Unrealistic |
+   | – how it's presented | How often it's seen, and from how close. "Referred to" and "implied" only if it's never shown | Often depicted from a distant perspective |
+   | – blood or gore | | None |
+   | Fear or horror | | No |
+   | Sexual content or nudity | | No |
+   | Strong language or crude humor | | No |
+   | Drugs, alcohol, tobacco | | No |
+   | Gambling | Simulated too | No |
+   | Users interact or share content | Messages, comments, pictures, names | Yes |
+   | Users can report or block others | | Yes, both |
+   | Chat moderation | Deciding about reports counts | Yes |
+   | Interactions limited to invited friends | | Yes: a server is only joined with its code |
+   | Shares the precise location with other users | | No |
+   | Nazi symbols or propaganda | | No |
+   | Buying digital goods with real money | | No |
+   | Random items | Read whether it means any, or only paid ones | Any: yes. Paid: no |
+
+3. **Save** → **Next** → check the summary → **Submit**. Saving alone isn't
+   enough: it's done once there's a list of ratings by region.
+
+Don't pick an answer because it sounds nicer: a wrong one can get the app
+rejected or removed. Fill in the questionnaire again when the content changes.
+
+#### Declarations: data safety
+
+Parts of it are public on the store page. It covers what the app and its services
+collect, and has to match the privacy policy.
+
+1. **Data collection and security**:
+
+   | Question | What to think of | Drawing Duel |
+   | --- | --- | --- |
+   | Collects or shares user data | Yes as soon as there's a sign-in | Yes |
+   | Encrypted in transit | Yes if everything goes over HTTPS | Yes |
+   | How accounts are created | Every way to sign up | Username and password, OAuth |
+   | Link for deleting the account | A public web page, next to the way in the app | `https://drawing.zeni-su.com/delete-account` |
+   | Deleting data without the account | Only Yes if the app offers it | No |
+
+2. **Data types**: tick only what's really collected. Drawing Duel's are the
+   example in the next table.
+3. **Usage**: for each data type,
+   - **Collected**: yes if it leaves the phone. **Shared**: no if only service
+     providers get it, who process it for you (hosting, database, sign-in).
+   - **Processed ephemerally**: yes only if it's never stored.
+   - **Required** or **optional**: optional if users can use the app without
+     giving it.
+   - **Purpose**: every one that applies. Analytics and advertising only if the
+     app does that.
+
+   | Section | Data type | Required | Purpose |
+   | --- | --- | --- | --- |
+   | Personal info | Name | Required | App functionality, account management |
+   | Personal info | Email address | Required | Account management |
+   | Personal info | User IDs | Required | App functionality, account management |
+   | Messages | Other in-app messages | Optional | App functionality |
+   | App activity | App interactions | Required | App functionality |
+   | App activity | Other user-generated content | Required | App functionality |
+
+   All of them are collected, not shared, and not processed ephemerally.
+
+4. **Preview**: read it as a user would, then **Save**.
 
 ### 9. Closed test, then everyone 👤
 
-1. Set up the closed test's countries and testers in the Play Console, then run
-   **promote to closed testing**. Google reviews it first.
-2. Let a few testers use it for some days. Unless the developer account needs
+#### Set up the closed test
+
+Google has no API for a list of testers by email address, so this is done by
+hand, once:
+
+1. On the **Dashboard**, check that every task under **Set up your app** is done
+   (**View tasks** if they're folded away).
+2. **Test and release** → **Testing** → **Closed testing** → **Manage track** on
+   the existing track, **Alpha**. Don't create another one: the workflow uses this
+   one.
+3. **Countries/regions**: every country a tester's Google Play account is
+   registered in, which isn't always where they are. Testers find it in the Play
+   Store under **Settings** → **General** → **Account and device preferences**.
+   Adding too many does no harm, as only the listed testers get the app.
+4. **Testers**: tick the internal test's list, or create one with the addresses
+   of the testers' Google accounts. Add an address for feedback, and **Save**.
+
+#### Create the first release by hand
+
+Only this one time. Until the app is first published, Google takes nothing but
+drafts from the workflow, and **promote to closed testing** fails with "Only
+releases with status draft may be created on draft app". Ticking **draft** doesn't
+help once the internal release is rolled out: the workflow then looks for a draft
+there, and finds none.
+
+1. In the same track, **Create new release**.
+2. **App bundles** → **Add from library**, and select the internal test's latest
+   version. Don't upload it again: its version code is taken.
+3. **Release notes**: **Copy from a previous release** if it's offered, or a line
+   between the language's tags:
+
+   ```
+   <en-US>
+   First test version.
+   </en-US>
+   ```
+
+4. **Next**. Errors have to be fixed first. "Your app cannot be published yet.
+   Complete the steps listed on the dashboard" means a task is still open there,
+   often the category and contact details (step 8). The draft is kept: fix it, then
+   **Manage track** → **Edit release** → **Next**.
+5. **Save**, or **Start rollout to closed testing**, whichever is shown.
+6. **Publishing overview**: if the changes are waiting there, **Send for review**.
+   The first review can take several days.
+
+Later versions go there with **promote to closed testing**.
+
+#### Release to everyone
+
+1. Let a few testers use it for some days. Unless the developer account needs
    the 12 testers (step 1), this is optional, but it's the last check before
    strangers get the app.
-3. Choose the production countries. Then run **promote to production** with a
-   rollout of 0.2, watch **Android vitals**, and raise it with **change
-   production rollout**.
+2. Choose the production countries, separately from the closed test's. Starting
+   with few is fine, more can be added at any time. Think of the privacy laws the
+   app is made for, and of countries with rules of their own for games or for
+   children's data.
+3. Run **promote to production** with a rollout of 0.2, watch **Android vitals**,
+   and raise it with **change production rollout**.
 4. Once published, change `play_app_id` in `production.tfvars` to
    `"<app id>"`: Google now goes by the package name.
 
@@ -232,9 +440,8 @@ Run **Android release** on `main` and approve it:
 | store listing | Uploads the store texts and images |
 | check access | Only checks that Google lets the workflow in |
 
-Until the app is first published, Google may answer "Only releases with status
-draft may be created on draft app". Then tick **draft**, and send the release off
-in the Play Console.
+Until the app is first published, promoting fails with "Only releases with status
+draft may be created on draft app": create that release by hand (step 9).
 
 In Drawing Duel's workflow, the version name comes from `frontend/pubspec.yaml`, the build number is the
 workflow's run number, and the release notes are the latest version's in
@@ -266,6 +473,10 @@ workflow's run number, and the release notes are the latest version's in
   is verified.
 - **"Package not found"**: no bundle was uploaded by hand yet (step 5), or
   `play_app_id` isn't set (step 6) or doesn't match any more (step 9).
+- **The store listing is empty after store listing ran**: the app's default
+  language isn't the one of the texts (step 8).
+- **"Your app cannot be published yet"**: a task on the app's dashboard is still
+  open (step 9).
 - **"Version code has already been used"**: start a new run instead of re-running
   an old one.
 
