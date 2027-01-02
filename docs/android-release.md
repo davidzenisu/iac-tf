@@ -144,7 +144,7 @@ In this repository's `production.tfvars`, in the app's `android` settings:
 - add `play_app_id = "<number from step 5>"` to `google_play`, which gives the
   workflow access to the app,
 - add the fingerprints of all the app signing keys to
-  `sha256_cert_fingerprints`, **next to** the test key's. Without the one a phone
+  `sha256_cert_fingerprints` (Terraform adds the test key's by itself). Without the one a phone
   goes by, signing in never returns to the app installed from Google Play.
 
 Once applied, run the workflow with **check access**. New access can take a

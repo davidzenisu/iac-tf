@@ -1,34 +1,59 @@
 # The key the app's Android test builds are signed with: always the same one, so a new build
 # installs over an older one. Not for Play Store releases.
 #
-# Generated anew on every run, but only written with a new value_wo_version. Being ephemeral, it's
-# in neither the state nor the plan.
-ephemeral "local_command" "android_test_keystore" {
-  count = var.fullstack_app.android != null && local.uses_azure ? 1 : 0
+# Terraform keeps the key in its state, so it knows its fingerprint, which the sign-in needs
+# (auth0_client.android).
+locals {
+  android_test_key = var.fullstack_app.android != null && local.uses_azure
+}
 
-  command = "bash"
-  arguments = ["-c", <<-SCRIPT
-    set -euo pipefail
-    umask 077
-    dir="$(mktemp -d)"
-    trap 'rm -rf "$dir"' EXIT
-    openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 10950 \
-      -subj "/CN=${var.fullstack_app.project_name} test" \
-      -keyout "$dir/key.pem" -out "$dir/cert.pem" 2>/dev/null
-    openssl pkcs12 -export -name test -passout pass:android \
-      -inkey "$dir/key.pem" -in "$dir/cert.pem" -out "$dir/test.p12"
-    base64 < "$dir/test.p12" | tr -d '\n'
-  SCRIPT
-  ]
+resource "tls_private_key" "android_test" {
+  count = local.android_test_key ? 1 : 0
+
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
+resource "tls_self_signed_cert" "android_test" {
+  count = local.android_test_key ? 1 : 0
+
+  private_key_pem       = tls_private_key.android_test[0].private_key_pem
+  validity_period_hours = 262800 # 30 years
+  allowed_uses          = ["digital_signature"]
+
+  subject {
+    common_name = "${var.fullstack_app.project_name} test"
+  }
+}
+
+# As Auth0 wants it: uppercase pairs with colons. Terraform's own sha256() can't hash the
+# certificate's binary form.
+data "local_command" "android_test_fingerprint" {
+  count = local.android_test_key ? 1 : 0
+
+  command   = "bash"
+  arguments = ["-c", "set -euo pipefail; openssl x509 -noout -fingerprint -sha256 | cut -d= -f2 | tr -d '\\n'"]
+  stdin     = tls_self_signed_cert.android_test[0].cert_pem
+}
+
+# The key and its certificate as the keystore the builds read. Packing them gives a different file
+# each time, so it's ephemeral and only written for a new key.
+ephemeral "local_command" "android_test_keystore" {
+  count = local.android_test_key ? 1 : 0
+
+  command   = "bash"
+  arguments = ["-c", "set -euo pipefail; openssl pkcs12 -export -name test -passout pass:android | base64 | tr -d '\\n'"]
+  stdin     = "${tls_private_key.android_test[0].private_key_pem_pkcs8}${tls_self_signed_cert.android_test[0].cert_pem}"
 }
 
 resource "azurerm_key_vault_secret" "android_test_keystore" {
-  count = var.fullstack_app.android != null && local.uses_azure ? 1 : 0
+  count = local.android_test_key ? 1 : 0
 
-  name             = "android-test-keystore"
-  content_type     = "application/x-pkcs12;base64"
-  value_wo         = ephemeral.local_command.android_test_keystore[0].stdout
-  value_wo_version = 1
+  name         = "android-test-keystore"
+  content_type = "application/x-pkcs12;base64"
+  value_wo     = ephemeral.local_command.android_test_keystore[0].stdout
+  # A number made from the certificate: a new key is written by itself
+  value_wo_version = parseint(substr(sha256(tls_self_signed_cert.android_test[0].cert_pem), 0, 7), 16)
   key_vault_id     = azurerm_key_vault.this[0].id
 
   depends_on = [time_sleep.key_vault_rbac_propagation]
@@ -59,8 +84,11 @@ resource "auth0_client" "android" {
   # signed with one of the keys gets the callback, without Android asking which app to open.
   mobile {
     android {
-      app_package_name         = var.fullstack_app.android.app_id
-      sha256_cert_fingerprints = var.fullstack_app.android.sha256_cert_fingerprints
+      app_package_name = var.fullstack_app.android.app_id
+      sha256_cert_fingerprints = concat(
+        data.local_command.android_test_fingerprint[*].stdout,
+        var.fullstack_app.android.sha256_cert_fingerprints,
+      )
     }
   }
 
