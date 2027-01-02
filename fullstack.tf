@@ -28,5 +28,6 @@ module "fullstack" {
     random     = random
     supabase   = supabase
     time       = time
+    tls        = tls
   }
 }

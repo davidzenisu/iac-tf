@@ -1,5 +1,6 @@
+# Signs players in on the web: apps without a frontend have none
 resource "auth0_client" "this" {
-  count = var.fullstack_app.auth ? 1 : 0
+  count = local.web_sign_in ? 1 : 0
 
   # Shown on the Auth0 login page ("continue to <name>")
   name     = coalesce(var.fullstack_app.display_name, "spa-${var.fullstack_app.project_name}")
@@ -99,13 +100,16 @@ resource "auth0_role_permission" "user_read_api" {
 }
 
 locals {
-  # Keyed "<connection>-spa" / "-docs" / "-android"; the docs client only exists with a backend
+  web_sign_in = var.fullstack_app.auth && var.fullstack_app.frontend
+
+  # Keyed "<connection>-spa" / "-docs" / "-android"; the spa client only exists with a frontend, the
+  # docs client only with a backend
   auth0_connection_client_assignments = merge(
     {
       for name, connection_id in var.auth0_connection_ids : "${name}-spa" => {
         connection_id = connection_id
         client        = "spa"
-      } if var.fullstack_app.auth
+      } if local.web_sign_in
     },
     {
       for name, connection_id in var.auth0_connection_ids : "${name}-docs" => {

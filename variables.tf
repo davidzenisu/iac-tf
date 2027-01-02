@@ -74,6 +74,7 @@ variable "fullstack_apps" {
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
     auth0_delete_users         = optional(bool, false)
+    backend_reads_key_vault    = optional(bool, false)
     supabase_organization_id   = optional(string)
     supabase_region            = optional(string, "eu-west-1")
     database_password_rotation = optional(string)
@@ -99,10 +100,10 @@ variable "fullstack_apps" {
     condition = alltrue([
       for app in values(var.fullstack_apps) :
       (!app.storage || app.backend) &&
-      (!app.auth || (app.frontend && app.backend && app.custom_domain != null)) &&
+      (!app.auth || ((app.frontend || app.android != null) && app.backend && app.custom_domain != null)) &&
       (!app.database || app.supabase_organization_id != null)
     ])
-    error_message = "Storage requires backend=true; auth requires frontend=true, backend=true, and custom_domain; database=true requires supabase_organization_id."
+    error_message = "Storage requires backend=true; auth requires frontend=true or android, backend=true, and custom_domain; database=true requires supabase_organization_id."
   }
 
   validation {
