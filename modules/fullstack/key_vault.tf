@@ -12,10 +12,10 @@ resource "azurerm_key_vault" "this" {
   soft_delete_retention_days = 7
 }
 
-# Replaced by the backend's access to single secrets (key_vault_access.tf). Remove it once that has
-# been applied: new access can take minutes to work, and the running backend must not lose its own.
+# Replaced by the backend's access to single secrets (key_vault_access.tf). Only for an app from before
+# that, until it's known to work without (https://github.com/davidzenisu/iac-tf/issues/81).
 resource "azurerm_role_assignment" "function_key_vault" {
-  count = var.fullstack_app.backend ? 1 : 0
+  count = var.fullstack_app.backend && var.fullstack_app.backend_reads_key_vault ? 1 : 0
 
   scope                = azurerm_key_vault.this[0].id
   role_definition_name = "Key Vault Secrets User"

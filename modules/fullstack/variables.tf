@@ -26,6 +26,7 @@ variable "fullstack_app" {
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
     auth0_delete_users         = optional(bool, false)
+    backend_reads_key_vault    = optional(bool, false)
     supabase_organization_id   = optional(string)
     supabase_region            = optional(string, "eu-west-1")
     database_password_rotation = optional(string)

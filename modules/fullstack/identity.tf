@@ -23,9 +23,10 @@ resource "azurerm_federated_identity_credential" "github_main" {
   subject                   = "${var.fullstack_app.github_subject_claim}:ref:refs/heads/main"
 }
 
-# Remove it once the workflows sign in with the pull requests' own identity below
+# Only for the previews of a frontend. Remove it once the workflows sign in with the pull requests' own
+# identity below
 resource "azurerm_federated_identity_credential" "github_pull_request" {
-  count = local.uses_azure ? 1 : 0
+  count = var.fullstack_app.frontend ? 1 : 0
 
   name                      = "gh-pullrequest"
   audience                  = ["api://AzureADTokenExchange"]
