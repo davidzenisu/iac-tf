@@ -141,6 +141,7 @@ fullstack_apps = {
     }
     supabase_organization_id = "htvllqfeppqjdwgdbkuj" #Slug only
     auth0_delete_users       = true                   # Players can delete their account
+    auth0_docs_login         = false                  # Its backend has no login on the API docs
   }
 }
 

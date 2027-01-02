@@ -100,11 +100,13 @@ resource "azurerm_function_app_flex_consumption" "this" {
       AUTH0_ISSUER         = "https://${var.auth0_domain}/"
       AUTH0_AUDIENCE       = local.api_audience
       AUTH0_REQUIRED_SCOPE = "read:api"
+    } : {},
+    local.docs_sign_in ? {
       AUTH0_DOCS_CLIENT_ID = auth0_client.docs[0].client_id
     } : {},
     local.auth0_delete_users ? {
       AUTH0_MANAGEMENT_DOMAIN        = var.auth0_tenant_domain
-      AUTH0_MANAGEMENT_CLIENT_ID     = auth0_client.delete_users[0].client_id
+      AUTH0_MANAGEMENT_CLIENT_ID     = var.auth0_delete_users_client.client_id
       AUTH0_MANAGEMENT_CLIENT_SECRET = "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault_secret.auth0_management_client_secret[0].versionless_id})"
     } : {},
   )
