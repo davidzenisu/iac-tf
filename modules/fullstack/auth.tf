@@ -38,7 +38,7 @@ resource "auth0_client" "this" {
 
 # Public client for logging in directly via the FastAPI Swagger UI (/docs)
 resource "auth0_client" "docs" {
-  count = var.fullstack_app.auth && var.fullstack_app.backend ? 1 : 0
+  count = local.docs_sign_in ? 1 : 0
 
   name        = var.fullstack_app.display_name != null ? "${var.fullstack_app.display_name} API docs" : "docs-${var.fullstack_app.project_name}"
   app_type    = "spa"
@@ -100,10 +100,11 @@ resource "auth0_role_permission" "user_read_api" {
 }
 
 locals {
-  web_sign_in = var.fullstack_app.auth && var.fullstack_app.frontend
+  web_sign_in  = var.fullstack_app.auth && var.fullstack_app.frontend
+  docs_sign_in = var.fullstack_app.auth && var.fullstack_app.backend && var.fullstack_app.auth0_docs_login
 
   # Keyed "<connection>-spa" / "-docs" / "-android"; the spa client only exists with a frontend, the
-  # docs client only with a backend
+  # docs client only with auth0_docs_login
   auth0_connection_client_assignments = merge(
     {
       for name, connection_id in var.auth0_connection_ids : "${name}-spa" => {
@@ -115,7 +116,7 @@ locals {
       for name, connection_id in var.auth0_connection_ids : "${name}-docs" => {
         connection_id = connection_id
         client        = "docs"
-      } if var.fullstack_app.auth && var.fullstack_app.backend
+      } if local.docs_sign_in
     },
     {
       for name, connection_id in var.auth0_connection_ids : "${name}-android" => {

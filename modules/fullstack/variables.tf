@@ -26,6 +26,7 @@ variable "fullstack_app" {
     display_name               = optional(string)
     auth0_permissions          = optional(map(object({ description = optional(string) })), {})
     auth0_delete_users         = optional(bool, false)
+    auth0_docs_login           = optional(bool, true)
     backend_reads_key_vault    = optional(bool, false)
     supabase_organization_id   = optional(string)
     supabase_region            = optional(string, "eu-west-1")
@@ -65,6 +66,16 @@ variable "auth0_connection_ids" {
   description = "Auth0 connections to enable for this app's SPA and docs clients, as a map from an arbitrary key (e.g. the provider name) to the connection ID. Only used when auth is enabled."
   type        = map(string)
   default     = {}
+}
+
+variable "auth0_delete_users_client" {
+  description = "The Auth0 client that may delete users, shared by all apps. Used with auth0_delete_users."
+  type = object({
+    client_id     = string
+    client_secret = string
+  })
+  default   = null
+  sensitive = true
 }
 
 variable "auth0_tenant_domain" {
