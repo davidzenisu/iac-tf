@@ -9,7 +9,7 @@ output "github_credentials" {
 }
 
 output "auth0_client_id" {
-  description = "Client ID for the Auth0 application, if enabled."
+  description = "Client ID for the web app's Auth0 application, if enabled."
   value       = try(auth0_client.this[0].client_id, null)
 }
 

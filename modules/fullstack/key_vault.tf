@@ -150,7 +150,7 @@ resource "azurerm_key_vault_secret" "auth0_domain" {
 }
 
 resource "azurerm_key_vault_secret" "auth0_client_id" {
-  count = var.fullstack_app.auth ? 1 : 0
+  count = local.web_sign_in ? 1 : 0
 
   name         = "auth0-client-id"
   value        = auth0_client.this[0].client_id

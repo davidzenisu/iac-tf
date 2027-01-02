@@ -125,6 +125,26 @@ fullstack_apps = {
       "manage:servers" = { description = "Manage servers" }
     }
   }
+  # Only on Android, with a backend at api.walking.zeni-su.com
+  "walking-gacha" = {
+    project_name              = "walking-gacha"
+    location                  = "westeurope"
+    github_subject_claim      = "repo:davidzenisu@32648667/game-walking-gacha@1521573864"
+    function_runtime_name     = "python"
+    function_runtime_version  = "3.14"
+    function_http_concurrency = 16
+    custom_domain             = "walking"
+    display_name              = "Walking Gacha"
+    frontend                  = false
+    storage                   = false
+    android = {
+      app_id = "com.luvdav.walkinggacha"
+      # Add the test key's fingerprint (sha256_cert_fingerprints) after the first apply: until then,
+      # signing in can't return to the app
+    }
+    supabase_organization_id = "htvllqfeppqjdwgdbkuj" #Slug only
+    auth0_delete_users       = true                   # Players can delete their account
+  }
 }
 
 auth0_google_connection_id = "con_WeZqT0YKtzkZ8MOq"
