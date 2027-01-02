@@ -74,8 +74,7 @@ variable "auth0_delete_users_client" {
     client_id     = string
     client_secret = string
   })
-  default   = null
-  sensitive = true
+  default = null
 }
 
 variable "auth0_tenant_domain" {
